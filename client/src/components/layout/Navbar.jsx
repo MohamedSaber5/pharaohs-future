@@ -12,6 +12,7 @@ export default function Navbar() {
   const { t, isRTL, dir } = useLanguage();
   const navigate = useNavigate();
   const profileRef = useRef(null);
+  const mobileSheetRef = useRef(null);
 
   const navItems = [
     { to: "/", label: t("nav.home", "الرئيسية"), exact: true },
@@ -27,20 +28,40 @@ export default function Navbar() {
     user: { label: t("roles.user", "عميل متميز"), color: "bg-blue-500/20 text-blue-300 border-blue-500/30" },
   };
 
-  // Close profile dropdown when clicking outside on desktop
+  // Close profile dropdown when clicking outside (desktop popover & mobile bottom sheet safe)
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (profileRef.current && !profileRef.current.contains(event.target)) {
-        setProfileOpen(false);
+      // Don't close if interacting inside the header profile trigger or desktop dropdown
+      if (profileRef.current && profileRef.current.contains(event.target)) {
+        return;
       }
+      // Don't close if interacting inside the mobile bottom sheet panel
+      if (mobileSheetRef.current && mobileSheetRef.current.contains(event.target)) {
+        return;
+      }
+      setProfileOpen(false);
     };
+
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("touchstart", handleClickOutside, { passive: true });
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("touchstart", handleClickOutside);
+    };
   }, []);
+
+  const handleNavClick = (path) => {
+    setProfileOpen(false);
+    navigate(path);
+  };
 
   const handleLogout = async () => {
     setProfileOpen(false);
-    await logout();
+    try {
+      await logout();
+    } catch (err) {
+      console.error("Logout error:", err);
+    }
     navigate("/");
   };
 
@@ -153,62 +174,63 @@ export default function Navbar() {
                       {/* Navigation Items */}
                       <div className="flex flex-col gap-1 text-[13px]">
                         {user.role === "user" && (
-                          <Link
-                            to="/my-reservations"
-                            onClick={() => setProfileOpen(false)}
-                            className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-colors"
+                          <button
+                            type="button"
+                            onClick={() => handleNavClick("/my-reservations")}
+                            className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-colors text-right cursor-pointer"
                           >
                             <span className="material-symbols-outlined text-[18px] text-[#c9952a]">bookmark</span>
                             <span>{t("nav.myReservations", "حجوزاتي العقارية")}</span>
-                          </Link>
+                          </button>
                         )}
 
                         {user.role === "employee" && (
-                          <Link
-                            to="/employee"
-                            onClick={() => setProfileOpen(false)}
-                            className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-colors"
+                          <button
+                            type="button"
+                            onClick={() => handleNavClick("/employee")}
+                            className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-colors text-right cursor-pointer"
                           >
                             <span className="material-symbols-outlined text-[18px] text-[#c9952a]">support_agent</span>
                             <span>{t("nav.employeeDashboard", "لوحة مبيعات الموظف")}</span>
-                          </Link>
+                          </button>
                         )}
 
                         {user.role === "admin" && (
                           <>
-                            <Link
-                              to="/admin/dashboard"
-                              onClick={() => setProfileOpen(false)}
-                              className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[#c9952a] hover:bg-[#c9952a]/10 transition-colors font-bold"
+                            <button
+                              type="button"
+                              onClick={() => handleNavClick("/admin/dashboard")}
+                              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[#c9952a] hover:bg-[#c9952a]/10 transition-colors font-bold text-right cursor-pointer"
                             >
                               <span className="material-symbols-outlined text-[18px]">admin_panel_settings</span>
                               <span>{t("nav.adminDashboard", "لوحة تحكم الإدارة")}</span>
-                            </Link>
-                            <Link
-                              to="/admin/projects"
-                              onClick={() => setProfileOpen(false)}
-                              className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-white/70 hover:text-white hover:bg-white/10 transition-colors"
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleNavClick("/admin/projects")}
+                              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-white/70 hover:text-white hover:bg-white/10 transition-colors text-right cursor-pointer"
                             >
                               <span className="material-symbols-outlined text-[18px]">apartment</span>
                               <span>{t("nav.manageProjects", "إدارة المشاريع")}</span>
-                            </Link>
+                            </button>
                           </>
                         )}
 
-                        <Link
-                          to="/properties"
-                          onClick={() => setProfileOpen(false)}
-                          className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-white/70 hover:text-white hover:bg-white/10 transition-colors"
+                        <button
+                          type="button"
+                          onClick={() => handleNavClick("/properties")}
+                          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-white/70 hover:text-white hover:bg-white/10 transition-colors text-right cursor-pointer"
                         >
                           <span className="material-symbols-outlined text-[18px]">holiday_village</span>
                           <span>{t("nav.browseUnits", "تصفح الوحدات المتاحة")}</span>
-                        </Link>
+                        </button>
                       </div>
 
                       <div className="h-px bg-white/10 my-2" />
 
                       {/* Logout Button */}
                       <button
+                        type="button"
                         onClick={handleLogout}
                         className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors text-[13px] font-semibold cursor-pointer"
                       >
@@ -406,7 +428,10 @@ export default function Navbar() {
           }}
           dir={dir}
         >
-          <div className="bg-[#000e1f] border-2 border-[#c9952a]/40 rounded-3xl p-5 shadow-2xl animate-in slide-in-from-bottom-8 duration-250 mb-20">
+          <div
+            ref={mobileSheetRef}
+            className="bg-[#000e1f] border-2 border-[#c9952a]/40 rounded-3xl p-5 shadow-2xl animate-in slide-in-from-bottom-8 duration-250 mb-20 select-none"
+          >
             {/* Top Close bar */}
             <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
               <div className="flex items-center gap-2">
@@ -414,8 +439,9 @@ export default function Navbar() {
                 <span className="text-sm font-bold text-white">{t("nav.accountManagement", "إدارة الحساب والجلسة")}</span>
               </div>
               <button
+                type="button"
                 onClick={() => setProfileOpen(false)}
-                className="p-1 rounded-lg text-white/50 hover:text-white hover:bg-white/10 transition-colors"
+                className="p-1 rounded-lg text-white/50 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[20px]">close</span>
               </button>
@@ -446,52 +472,72 @@ export default function Navbar() {
             {/* Quick Navigation Links */}
             <div className="flex flex-col gap-1.5 text-sm">
               {user.role === "user" && (
-                <Link
-                  to="/my-reservations"
-                  onClick={() => setProfileOpen(false)}
-                  className="flex items-center gap-3 px-3.5 py-3 rounded-2xl bg-white/5 hover:bg-white/10 text-white font-semibold transition-colors"
+                <button
+                  type="button"
+                  onClick={() => handleNavClick("/my-reservations")}
+                  className="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl bg-white/5 hover:bg-white/10 text-white font-semibold transition-colors text-right cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-[20px] text-[#c9952a]">bookmark</span>
                   <span>{t("nav.myReservations", "حجوزاتي العقارية")}</span>
-                </Link>
+                </button>
               )}
 
               {user.role === "employee" && (
-                <Link
-                  to="/employee"
-                  onClick={() => setProfileOpen(false)}
-                  className="flex items-center gap-3 px-3.5 py-3 rounded-2xl bg-[#c9952a]/15 text-[#f0d897] font-bold transition-colors"
+                <button
+                  type="button"
+                  onClick={() => handleNavClick("/employee")}
+                  className="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl bg-[#c9952a]/15 text-[#f0d897] font-bold transition-colors text-right cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-[20px] text-[#c9952a]">support_agent</span>
                   <span>{t("nav.employeeDashboard", "لوحة مبيعات الموظف")}</span>
-                </Link>
+                </button>
               )}
 
               {user.role === "admin" && (
-                <Link
-                  to="/admin/dashboard"
-                  onClick={() => setProfileOpen(false)}
-                  className="flex items-center gap-3 px-3.5 py-3 rounded-2xl bg-[#c9952a] text-[#000e1f] font-black transition-colors"
-                >
-                  <span className="material-symbols-outlined text-[20px]">admin_panel_settings</span>
-                  <span>{t("nav.adminDashboard", "لوحة تحكم الإدارة")}</span>
-                </Link>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => handleNavClick("/admin/dashboard")}
+                    className="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl bg-[#c9952a] text-[#000e1f] font-black transition-colors text-right shadow-md cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-[20px]">admin_panel_settings</span>
+                    <span>{t("nav.adminDashboard", "لوحة تحكم الإدارة")}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleNavClick("/admin/projects")}
+                    className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl bg-white/5 hover:bg-white/10 text-white/90 font-semibold transition-colors text-right cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-[20px] text-[#c9952a]">apartment</span>
+                    <span>{t("nav.manageProjects", "إدارة المشاريع")}</span>
+                  </button>
+                </>
               )}
 
-              <Link
-                to="/about"
-                onClick={() => setProfileOpen(false)}
-                className="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl hover:bg-white/5 text-white/75 hover:text-white transition-colors"
+              <button
+                type="button"
+                onClick={() => handleNavClick("/properties")}
+                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl bg-white/5 hover:bg-white/10 text-white/90 font-semibold transition-colors text-right cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[19px] text-[#c9952a]">holiday_village</span>
+                <span>{t("nav.browseUnits", "تصفح الوحدات المتاحة")}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleNavClick("/about")}
+                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl hover:bg-white/5 text-white/75 hover:text-white transition-colors text-right cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[19px] text-white/50">info</span>
                 <span>{t("nav.about", "عن شركة مستقبل الفراعنة")}</span>
-              </Link>
+              </button>
             </div>
 
             <div className="h-px bg-white/10 my-3" />
 
             {/* Logout Action */}
             <button
+              type="button"
               onClick={handleLogout}
               className="w-full h-11 flex items-center justify-center gap-2 rounded-2xl bg-red-500/15 border border-red-500/30 text-red-300 font-bold text-xs sm:text-sm hover:bg-red-500/25 transition-colors cursor-pointer"
             >
