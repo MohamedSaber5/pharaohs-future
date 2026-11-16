@@ -227,38 +227,6 @@ export default function AboutPage() {
           ))}
         </div>
 
-        {/* ════════════ 3. FOUR PILLARS ════════════ */}
-        <div className="text-center max-w-2xl mx-auto mb-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#c9952a]/15 text-[#775a1a] text-xs font-bold mb-3">
-            <span className="w-2 h-2 rounded-full bg-[#c9952a]" />
-            {t("about.pillarsBadge","قيم راسخة كالجرانيت")}
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-black text-[#000e1f]">
-            {t("about.pillarsTitle","المعايير الأربعة لمستقبل الفراعنة")}
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-20">
-          {pillars.map((pillar, i) => (
-            <div key={pillar.title} className="group bg-white p-6 rounded-3xl border border-neutral-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col">
-              <div className="relative mb-5">
-                <div className="w-12 h-12 rounded-2xl bg-[#000e1f] flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
-                  {pillar.icon}
-                </div>
-                <span className="absolute -top-2 -end-2 w-6 h-6 rounded-full bg-[#c9952a]/15 border border-[#c9952a]/30 text-[#775a1a] text-[10px] font-black flex items-center justify-center">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-              </div>
-              <h3 className="text-sm sm:text-base font-bold text-[#000e1f] mb-2">{pillar.title}</h3>
-              <p className="text-xs text-neutral-500 leading-relaxed flex-1">{pillar.desc}</p>
-              <div className="mt-4 pt-3 border-t border-neutral-100 flex items-center gap-1.5 text-xs font-bold text-[#c9952a]">
-                <span className="material-symbols-outlined text-[15px]">verified</span>
-                <span>{isRTL ? "معيار معتمد" : "Certified Standard"}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-
         {/* ════════════ 4. LEADERSHIP SECTION ════════════ */}
       </div>{/* close max-w-7xl padding wrapper */}
 
@@ -290,14 +258,17 @@ export default function AboutPage() {
             </div>
           </div>
 
-          {/* Leader Cards Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+          {/* Leader Cards — horizontal scroll on mobile, 3-col grid on desktop */}
+          <div className="flex lg:grid lg:grid-cols-3 gap-5 lg:gap-8 overflow-x-auto lg:overflow-visible pb-4 lg:pb-0 snap-x snap-mandatory scroll-smooth -mx-6 px-6 lg:mx-0 lg:px-0"
+            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}
+          >
             {leaders.map((leader, idx) => {
               const imgSrc = getImg(leader);
               return (
                 <div
                   key={idx}
                   className="group relative bg-white flex flex-col cursor-pointer
+                    flex-shrink-0 w-[82vw] sm:w-[45vw] lg:w-auto snap-start
                     transition-all duration-500 ease-out
                     rounded-[28px] overflow-hidden
                     shadow-[0_4px_24px_rgba(0,14,31,0.08)]
@@ -327,24 +298,6 @@ export default function AboutPage() {
                     {/* Dark gradient bottom */}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
 
-                    {/* Role badge */}
-                    <div className="absolute top-4 start-4 z-10">
-                      <span
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold text-white
-                          backdrop-blur-md shadow-lg border border-white/20
-                          group-hover:scale-105 transition-transform duration-300"
-                        style={{
-                          backgroundColor: `${leader.tagColor}d8`,
-                          borderRadius: '20px',
-                        }}
-                      >
-                        <span className="material-symbols-outlined text-[13px]">
-                          {leader.tagColor === '#059669' ? 'trending_up' : 'shield'}
-                        </span>
-                        <span>{isRTL ? leader.role : (leader.roleEn || leader.role)}</span>
-                      </span>
-                    </div>
-
 
                   </div>
 
@@ -371,10 +324,9 @@ export default function AboutPage() {
                         style={{ backgroundColor: leader.tagColor, borderRadius: '20px' }}
                       >
                         <span className="material-symbols-outlined text-[12px]">verified</span>
-                        {isRTL ? (leader.deptTag || '') : (leader.deptTagEn || leader.deptTag || '')}
+                        {isRTL ? leader.role : (leader.roleEn || leader.role)}
                       </span>
                     </div>
-
                     {/* Gold animated divider */}
                     <div className="relative h-px overflow-hidden">
                       <div className="absolute inset-0 bg-gradient-to-r from-[#c9952a]/30 to-transparent" />
@@ -419,7 +371,73 @@ export default function AboutPage() {
       {/* Re-open the padding wrapper for the rest */}
       <div className="max-w-7xl mx-auto px-6 lg:px-12 w-full">
 
-        {/* ════════════ 5. CREATIVE TEAM CAROUSEL ════════════ */}
+        {/* ════════════ 5. FOUR PILLARS — after leadership ════════════ */}
+        <div className="py-16 border-b border-neutral-200/60 mb-0">
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#c9952a]/15 text-[#775a1a] text-xs font-bold mb-3">
+              <span className="w-2 h-2 rounded-full bg-[#c9952a]" />
+              {t("about.pillarsBadge","قيم راسخة كالجرانيت")}
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-black text-[#000e1f]">
+              {t("about.pillarsTitle","المعايير الأربعة لمستقبل الفراعنة")}
+            </h2>
+          </div>
+
+          {/* Desktop: 4-col grid | Mobile: horizontal scroll */}
+          <div
+            className="hidden lg:grid lg:grid-cols-4 gap-5"
+          >
+            {pillars.map((pillar, i) => (
+              <div key={pillar.title} className="group bg-white p-6 rounded-3xl border border-neutral-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col">
+                <div className="relative mb-5">
+                  <div className="w-12 h-12 rounded-2xl bg-[#000e1f] flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
+                    {pillar.icon}
+                  </div>
+                  <span className="absolute -top-2 -end-2 w-6 h-6 rounded-full bg-[#c9952a]/15 border border-[#c9952a]/30 text-[#775a1a] text-[10px] font-black flex items-center justify-center">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                </div>
+                <h3 className="text-sm font-bold text-[#000e1f] mb-2">{pillar.title}</h3>
+                <p className="text-xs text-neutral-500 leading-relaxed flex-1">{pillar.desc}</p>
+                <div className="mt-4 pt-3 border-t border-neutral-100 flex items-center gap-1.5 text-xs font-bold text-[#c9952a]">
+                  <span className="material-symbols-outlined text-[15px]">verified</span>
+                  <span>{isRTL ? "معيار معتمد" : "Certified Standard"}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Mobile: horizontal scroll */}
+          <div
+            className="flex lg:hidden gap-4 overflow-x-auto pb-3 snap-x snap-mandatory scroll-smooth -mx-6 px-6"
+            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}
+          >
+            {pillars.map((pillar, i) => (
+              <div
+                key={pillar.title}
+                className="flex-shrink-0 w-[72vw] sm:w-[44vw] snap-start
+                  group bg-white p-5 rounded-3xl border border-neutral-200/80 shadow-sm flex flex-col"
+              >
+                <div className="relative mb-4">
+                  <div className="w-11 h-11 rounded-2xl bg-[#000e1f] flex items-center justify-center">
+                    {pillar.icon}
+                  </div>
+                  <span className="absolute -top-2 -end-2 w-5 h-5 rounded-full bg-[#c9952a]/15 border border-[#c9952a]/30 text-[#775a1a] text-[9px] font-black flex items-center justify-center">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                </div>
+                <h3 className="text-sm font-bold text-[#000e1f] mb-1.5">{pillar.title}</h3>
+                <p className="text-[11px] text-neutral-500 leading-relaxed flex-1">{pillar.desc}</p>
+                <div className="mt-3 pt-2.5 border-t border-neutral-100 flex items-center gap-1 text-[11px] font-bold text-[#c9952a]">
+                  <span className="material-symbols-outlined text-[13px]">verified</span>
+                  <span>{isRTL ? "معيار معتمد" : "Certified Standard"}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* ════════════ 6. CREATIVE TEAM CAROUSEL ════════════ */}
         {teamMembers.length > 0 && (
           <div className="mb-20">
             {/* Section Header */}
@@ -622,9 +640,6 @@ export default function AboutPage() {
               <h3 className="text-2xl sm:text-3xl font-black text-white mb-1">
                 {isRTL ? activeLeader.name : (activeLeader.nameEn || activeLeader.name)}
               </h3>
-              <p className="text-xs sm:text-sm font-semibold text-[#f0d897] mb-4">
-                {isRTL ? activeLeader.org : (activeLeader.orgEn || activeLeader.org)}
-              </p>
 
               <div className="w-14 h-0.5 rounded-full bg-gradient-to-r from-[#c9952a] to-transparent mb-4" />
 
