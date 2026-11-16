@@ -259,7 +259,7 @@ export default function AboutPage() {
           </div>
 
           {/* Leader Cards — horizontal scroll on mobile, 3-col grid on desktop */}
-          <div className="flex lg:grid lg:grid-cols-3 gap-5 lg:gap-8 overflow-x-auto lg:overflow-visible pb-4 lg:pb-0 snap-x snap-mandatory scroll-smooth -mx-6 px-6 lg:mx-0 lg:px-0"
+          <div className="flex lg:grid lg:grid-cols-3 gap-5 lg:gap-8 overflow-x-auto lg:overflow-visible pb-4 lg:pb-0 snap-x snap-mandatory scroll-smooth lg:mx-0 lg:px-0"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}
           >
             {leaders.map((leader, idx) => {
@@ -268,7 +268,7 @@ export default function AboutPage() {
                 <div
                   key={idx}
                   className="group relative bg-white flex flex-col cursor-pointer
-                    flex-shrink-0 w-[82vw] sm:w-[45vw] lg:w-auto snap-start
+                    flex-shrink-0 w-[72vw] sm:w-[42vw] lg:w-auto snap-start
                     transition-all duration-500 ease-out
                     rounded-[28px] overflow-hidden
                     shadow-[0_4px_24px_rgba(0,14,31,0.08)]
@@ -286,7 +286,7 @@ export default function AboutPage() {
                   </div>
 
                   {/* ── Portrait Photo ── */}
-                  <div className="relative w-full overflow-hidden flex-shrink-0" style={{ height: '300px' }}>
+                  <div className="relative w-full overflow-hidden flex-shrink-0" style={{ height: 'clamp(200px, 55vw, 300px)' }}>
                     <img
                       src={imgSrc}
                       alt={isRTL ? leader.name : (leader.nameEn || leader.name)}
@@ -302,7 +302,7 @@ export default function AboutPage() {
                   </div>
 
                   {/* ── White Content Panel ── */}
-                  <div className="flex-1 px-6 pb-6 pt-4 flex flex-col gap-3 relative z-10 bg-white">
+                  <div className="flex-1 px-4 sm:px-6 pb-4 sm:pb-6 pt-3 sm:pt-4 flex flex-col gap-2 sm:gap-3 relative z-10 bg-white">
 
                     {/* Name — full break to avoid truncation */}
                     <h3
