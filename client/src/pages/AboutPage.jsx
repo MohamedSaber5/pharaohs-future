@@ -260,132 +260,164 @@ export default function AboutPage() {
         </div>
 
         {/* ════════════ 4. LEADERSHIP SECTION ════════════ */}
-        <div className="mb-20">
+      </div>{/* close max-w-7xl padding wrapper */}
+
+      {/* Full-bleed light section */}
+      <div className="relative w-full overflow-hidden py-20" style={{ background: 'linear-gradient(180deg, #f0f4f8 0%, #e8edf5 100%)' }}>
+        {/* Subtle pattern */}
+        <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle, #c9952a 1px, transparent 1px)', backgroundSize: '28px 28px' }} />
+        {/* Top gold accent */}
+        <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-[#c9952a] to-transparent" />
+
+        <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-12">
+
           {/* Section header */}
           <div className="text-center max-w-2xl mx-auto mb-14">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#c9952a]/15 text-[#775a1a] text-xs font-bold mb-4 shadow-sm">
-              <span className="material-symbols-outlined text-[16px] text-[#c9952a]">military_tech</span>
-              <span>{t("about.leadershipBadge","قيادة استراتيجية ورؤية حكيمة")}</span>
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#c9952a]/15 border border-[#c9952a]/30 text-[#775a1a] text-xs font-bold mb-5 shadow-sm">
+              <span className="material-symbols-outlined text-[15px] text-[#c9952a]">military_tech</span>
+              <span>{t("about.leadershipBadge","فريق القيادة")}</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-[#000e1f] mb-3">
-              {t("about.leadershipTitle","مجلس الإدارة والقيادة التنفيذية")}
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#000e1f] mb-4 leading-tight">
+              {t("about.leadershipTitle","قيادتنا تصنع الفرق")}
             </h2>
-            <p className="text-neutral-500 text-sm leading-relaxed">
-              {t("about.leadershipSubtitle","خبرات استثمارية وقيادية ملهمة تقود مجموعة الفراعنة نحو آفاق رائدة من التميز والابتكار المعماري.")}
+            <p className="text-neutral-500 text-sm sm:text-base leading-relaxed">
+              {t("about.leadershipSubtitle","فريق من الخبراء يقود رحلتنا نحو مستقبل أفضل في عالم العقارات")}
             </p>
+            <div className="flex items-center justify-center gap-3 mt-5">
+              <div className="h-px w-16 bg-gradient-to-l from-[#c9952a] to-transparent" />
+              <span className="w-2 h-2 rounded-full bg-[#c9952a]" />
+              <div className="h-px w-16 bg-gradient-to-r from-[#c9952a] to-transparent" />
+            </div>
           </div>
 
-          {/* Leader Cards — Premium alternating layout */}
-          <div className="space-y-10 lg:space-y-14">
+          {/* Leader Cards Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
             {leaders.map((leader, idx) => {
-              const isEven = idx % 2 === 0;
-              const imgSrc  = getImg(leader);
+              const imgSrc = getImg(leader);
               return (
                 <div
                   key={idx}
-                  className="group relative bg-white rounded-3xl border border-neutral-200/80 shadow-md hover:shadow-2xl hover:border-[#c9952a]/40 transition-all duration-500 overflow-hidden"
+                  className="group relative bg-white flex flex-col cursor-pointer
+                    transition-all duration-500 ease-out
+                    rounded-[28px] overflow-hidden
+                    shadow-[0_4px_24px_rgba(0,14,31,0.08)]
+                    hover:shadow-[0_20px_60px_rgba(0,14,31,0.16),0_0_0_2px_rgba(201,149,42,0.5)]
+                    hover:-translate-y-2"
+                  onClick={() => setActiveLeader(leader)}
                 >
-                  {/* Gold accent top bar */}
-                  <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#c9952a] via-[#f0d897] to-[#775a1a]" />
+                  {/* ── Top gold shimmer line (animated on hover) ── */}
+                  <div className="absolute top-0 inset-x-0 h-[3px] z-20 overflow-hidden rounded-t-[28px]">
+                    <div
+                      className="h-full w-full bg-gradient-to-r from-transparent via-[#f0d897] to-transparent
+                        translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 ease-in-out"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-r from-[#c9952a] via-[#f0d897] to-[#775a1a] opacity-60" />
+                  </div>
 
-                  <div className={`flex flex-col ${isEven ? 'lg:flex-row' : 'lg:flex-row-reverse'} min-h-[400px]`}>
+                  {/* ── Portrait Photo ── */}
+                  <div className="relative w-full overflow-hidden flex-shrink-0" style={{ height: '300px' }}>
+                    <img
+                      src={imgSrc}
+                      alt={isRTL ? leader.name : (leader.nameEn || leader.name)}
+                      className="w-full h-full object-cover object-top
+                        group-hover:scale-[1.06] transition-transform duration-700 ease-out"
+                      onError={e => { e.target.src = logoSrc; }}
+                    />
 
-                    {/* ── Photo Side ── */}
-                    <div className="relative lg:w-2/5 h-72 lg:h-auto overflow-hidden bg-[#000e1f] flex-shrink-0">
-                      <img
-                        src={imgSrc}
-                        alt={isRTL ? leader.name : (leader.nameEn || leader.name)}
-                        className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
-                        onError={e => { e.target.src = logoSrc; }}
+                    {/* Dark gradient bottom */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+
+                    {/* Role badge */}
+                    <div className="absolute top-4 start-4 z-10">
+                      <span
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold text-white
+                          backdrop-blur-md shadow-lg border border-white/20
+                          group-hover:scale-105 transition-transform duration-300"
+                        style={{
+                          backgroundColor: `${leader.tagColor}d8`,
+                          borderRadius: '20px',
+                        }}
+                      >
+                        <span className="material-symbols-outlined text-[13px]">
+                          {leader.tagColor === '#059669' ? 'trending_up' : 'shield'}
+                        </span>
+                        <span>{isRTL ? leader.role : (leader.roleEn || leader.role)}</span>
+                      </span>
+                    </div>
+
+
+                  </div>
+
+                  {/* ── White Content Panel ── */}
+                  <div className="flex-1 px-6 pb-6 pt-4 flex flex-col gap-3 relative z-10 bg-white">
+
+                    {/* Name — full break to avoid truncation */}
+                    <h3
+                      className="font-black text-[#000e1f] leading-snug"
+                      style={{
+                        fontSize: 'clamp(1.1rem, 4vw, 1.4rem)',
+                        wordBreak: 'break-word',
+                        overflowWrap: 'break-word',
+                        hyphens: 'auto',
+                      }}
+                    >
+                      {isRTL ? leader.name : (leader.nameEn || leader.name)}
+                    </h3>
+
+                    {/* Role pill */}
+                    <div>
+                      <span
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-white px-3 py-1"
+                        style={{ backgroundColor: leader.tagColor, borderRadius: '20px' }}
+                      >
+                        <span className="material-symbols-outlined text-[12px]">verified</span>
+                        {isRTL ? (leader.deptTag || '') : (leader.deptTagEn || leader.deptTag || '')}
+                      </span>
+                    </div>
+
+                    {/* Gold animated divider */}
+                    <div className="relative h-px overflow-hidden">
+                      <div className="absolute inset-0 bg-gradient-to-r from-[#c9952a]/30 to-transparent" />
+                      <div
+                        className="absolute inset-y-0 start-0 w-0 bg-gradient-to-r from-[#c9952a] to-[#f0d897]
+                          group-hover:w-full transition-all duration-700 ease-out"
                       />
-                      {/* Gradient overlay */}
-                      <div className={`absolute inset-0 bg-gradient-to-t from-[#000e1f]/70 via-transparent to-transparent lg:bg-gradient-to-${isEven ? 'l' : 'r'} lg:from-[#000e1f]/30 lg:to-transparent`} />
-
-                      {/* Role badge on photo */}
-                      <div className="absolute bottom-4 start-4 end-4 lg:end-auto lg:max-w-[85%]">
-                        <span
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-white shadow-lg backdrop-blur-sm border border-white/20"
-                          style={{ backgroundColor: `${leader.tagColor}cc` }}
-                        >
-                          <span className="w-2 h-2 rounded-full bg-white animate-pulse flex-shrink-0" />
-                          <span className="truncate">{isRTL ? leader.role : (leader.roleEn || leader.role)}</span>
-                        </span>
-                      </div>
-
-                      {/* Number badge */}
-                      <div className="absolute top-4 end-4">
-                        <span className="w-9 h-9 rounded-full bg-black/60 backdrop-blur-md border border-[#c9952a]/50 text-[#f0d897] text-xs font-black flex items-center justify-center shadow-lg">
-                          {String(idx + 1).padStart(2, '0')}
-                        </span>
-                      </div>
                     </div>
 
-                    {/* ── Content Side ── */}
-                    <div className="flex-1 p-6 sm:p-8 lg:p-10 flex flex-col justify-between">
-                      <div>
-                        {/* Section label */}
-                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[#c9952a]/10 text-[#775a1a] text-[11px] font-bold mb-4 border border-[#c9952a]/20">
-                          <span className="material-symbols-outlined text-[13px]">auto_awesome</span>
-                          <span>{isRTL ? (leader.sectionTitle || '') : (leader.sectionTitleEn || leader.sectionTitle || '')}</span>
-                        </div>
+                    {/* Quote */}
+                    <p className="text-xs sm:text-[13px] font-semibold text-[#000e1f]/65 italic leading-relaxed line-clamp-2">
+                      «{isRTL ? leader.quote : (leader.quoteEn || leader.quote)}»
+                    </p>
 
-                        {/* Name */}
-                        <h3 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#000e1f] mb-1 leading-tight">
-                          {isRTL ? leader.name : (leader.nameEn || leader.name)}
-                        </h3>
+                    {/* Bio */}
+                    <p className="text-xs text-neutral-500 leading-relaxed line-clamp-3 flex-1">
+                      {isRTL ? leader.bio : (leader.bioEn || leader.bio)}
+                    </p>
 
-                        {/* Role + Org */}
-                        <div className="flex flex-wrap items-center gap-2 mb-5">
-                          <span
-                            className="text-sm font-bold px-3 py-1 rounded-lg text-white"
-                            style={{ backgroundColor: leader.tagColor }}
-                          >
-                            {isRTL ? leader.role : (leader.roleEn || leader.role)}
-                          </span>
-                          <span className="text-xs text-neutral-500 font-semibold">
-                            {isRTL ? leader.org : (leader.orgEn || leader.org)}
-                          </span>
-                        </div>
-
-                        {/* Gold divider */}
-                        <div className="w-16 h-0.5 rounded-full bg-gradient-to-r from-[#c9952a] to-transparent mb-5" />
-
-                        {/* Quote */}
-                        <blockquote className="relative mb-5 ps-5 border-s-4 border-[#c9952a]/60">
-                          <span className="absolute -top-2 start-3 text-5xl text-[#c9952a]/20 font-serif leading-none select-none">"</span>
-                          <p className="text-sm sm:text-base font-semibold text-[#000e1f]/80 italic leading-relaxed">
-                            «{isRTL ? leader.quote : (leader.quoteEn || leader.quote)}»
-                          </p>
-                        </blockquote>
-
-                        {/* Bio */}
-                        <p className="text-sm text-neutral-600 leading-relaxed line-clamp-3">
-                          {isRTL ? leader.bio : (leader.bioEn || leader.bio)}
-                        </p>
-                      </div>
-
-                      {/* Footer */}
-                      <div className="mt-6 pt-5 border-t border-neutral-100 flex items-center justify-between flex-wrap gap-3">
-                        <div className="flex items-center gap-2 text-xs font-bold text-neutral-500">
-                          <span className="material-symbols-outlined text-[16px] text-[#c9952a]">verified</span>
-                          <span>{isRTL ? (leader.deptTag || '') : (leader.deptTagEn || leader.deptTag || '')}</span>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setActiveLeader(leader)}
-                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-black text-[#000e1f] pharaoh-gold-gradient hover:scale-105 active:scale-95 transition-all duration-200 shadow-md cursor-pointer"
-                        >
-                          <span>{isRTL ? "قراءة السيرة كاملة" : "Full Profile"}</span>
-                          <span className={`material-symbols-outlined text-[16px] ${!isRTL ? 'rotate-180' : ''}`}>arrow_left_alt</span>
-                        </button>
-                      </div>
-                    </div>
+                    {/* CTA Button */}
+                    <button
+                      type="button"
+                      onClick={e => { e.stopPropagation(); setActiveLeader(leader); }}
+                      className="w-full inline-flex items-center justify-center gap-2 py-3 text-xs font-black
+                        text-[#000e1f] pharaoh-gold-gradient cursor-pointer mt-1
+                        hover:scale-[1.02] active:scale-95 transition-all duration-200 shadow-md"
+                      style={{ borderRadius: '14px' }}
+                    >
+                      <span className={`material-symbols-outlined text-[16px] ${!isRTL ? 'rotate-180' : ''}`}>
+                        arrow_left_alt
+                      </span>
+                      <span>{isRTL ? "عرض الملف الشخصي" : "View Profile"}</span>
+                    </button>
                   </div>
                 </div>
               );
             })}
           </div>
         </div>
+      </div>
+
+      {/* Re-open the padding wrapper for the rest */}
+      <div className="max-w-7xl mx-auto px-6 lg:px-12 w-full">
 
         {/* ════════════ 5. CREATIVE TEAM CAROUSEL ════════════ */}
         {teamMembers.length > 0 && (
