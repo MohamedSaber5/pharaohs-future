@@ -42,6 +42,7 @@ export default function AdminLayout() {
       items: [
         { to: "/admin/users", icon: "group", label: t("admin.menuUsers", "المستخدمون") },
         { to: "/admin/employee-rotation", icon: "swap_vert", label: t("admin.menuRotation", "توزيع الموظفين") },
+        { to: "/admin/about", icon: "groups", label: t("admin.menuAbout", "صفحة من نحن") },
         { to: "/admin/settings", icon: "tune", label: t("admin.menuSettings", "إعدادات الموقع") },
       ],
     },

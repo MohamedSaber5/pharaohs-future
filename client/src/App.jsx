@@ -25,6 +25,7 @@ import AdminReservationsPage    from "@pages/AdminReservationsPage.jsx";
 import AdminAssignmentLogsPage  from "@pages/AdminAssignmentLogsPage.jsx";
 import AdminUsersPage           from "@pages/AdminUsersPage.jsx";
 import AdminEmployeeRotationPage from "@pages/admin/AdminEmployeeRotationPage.jsx";
+import AdminAboutPage            from "@pages/admin/AdminAboutPage.jsx";
 import AdminSettingsPage         from "@pages/AdminSettingsPage.jsx";
 
 const queryClient = new QueryClient({
@@ -102,7 +103,8 @@ const AppRoutes = () => (
       <Route path="assignment-logs" element={<AdminAssignmentLogsPage />} />
       <Route path="users"           element={<AdminUsersPage />} />
       <Route path="employee-rotation" element={<AdminEmployeeRotationPage />} />
-      <Route path="settings"        element={<AdminSettingsPage />} />
+      <Route path="about"             element={<AdminAboutPage />} />
+      <Route path="settings"          element={<AdminSettingsPage />} />
     </Route>
 
     <Route path="*" element={<Navigate to="/" replace />} />

@@ -54,6 +54,38 @@ const settingSchema = new mongoose.Schema(
       default: "",
       trim: true,
     },
+    leaders: {
+      type: [{
+        name: { type: String, default: "" },
+        nameEn: { type: String, default: "" },
+        role: { type: String, default: "" },
+        roleEn: { type: String, default: "" },
+        org: { type: String, default: "" },
+        orgEn: { type: String, default: "" },
+        sectionTitle: { type: String, default: "" },
+        sectionTitleEn: { type: String, default: "" },
+        quote: { type: String, default: "" },
+        quoteEn: { type: String, default: "" },
+        bio: { type: String, default: "" },
+        bioEn: { type: String, default: "" },
+        imageUrl: { type: String, default: "" },
+        order: { type: Number, default: 0 },
+      }],
+      default: [],
+    },
+    teamMembers: {
+      type: [{
+        name: { type: String, default: "" },
+        nameEn: { type: String, default: "" },
+        role: { type: String, default: "" },
+        roleEn: { type: String, default: "" },
+        department: { type: String, default: "" },
+        departmentEn: { type: String, default: "" },
+        imageUrl: { type: String, default: "" },
+        order: { type: Number, default: 0 },
+      }],
+      default: [],
+    },
   },
   { timestamps: true }
 );

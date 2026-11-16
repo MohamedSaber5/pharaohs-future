@@ -147,6 +147,8 @@ export const updateSiteSettings = catchAsync(async (req, res) => {
     "facebookUrl",
     "instagramUrl",
     "linkedinUrl",
+    "leaders",
+    "teamMembers",
   ];
 
   const updates = {};
