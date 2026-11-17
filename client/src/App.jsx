@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import ScrollToTop from "@components/ScrollToTop.jsx";
 import { AuthProvider, useAuth } from "@context/AuthContext.jsx";
 import { LanguageProvider, useLanguage } from "@context/LanguageContext.jsx";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -115,6 +116,7 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <LanguageProvider>
       <BrowserRouter>
+        <ScrollToTop />
         <AuthProvider>
           <AppRoutes />
         </AuthProvider>

@@ -376,7 +376,138 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── 3. ARCHITECTURAL VALUE PROPOSITIONS (Why Pharaohs Future) ── */}
+      {/* ── 3. LEADERSHIP SECTION ── */}
+      <section className='relative w-full overflow-hidden py-16 lg:py-20' style={{ background: 'linear-gradient(180deg,#f0f4f8 0%,#e8edf5 100%)' }}>
+        <div className='absolute inset-0 opacity-[0.03]' style={{ backgroundImage:'radial-gradient(circle,#c9952a 1px,transparent 1px)', backgroundSize:'28px 28px' }} />
+        <div className='absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-[#c9952a] to-transparent' />
+
+        <div className='relative z-10 max-w-7xl mx-auto px-6 lg:px-12'>
+          {/* Header */}
+          <div className='text-center max-w-2xl mx-auto mb-12'>
+            <div className='inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#c9952a]/15 border border-[#c9952a]/30 text-[#775a1a] text-xs font-bold mb-4'>
+              <span className='material-symbols-outlined text-[15px] text-[#c9952a]'>military_tech</span>
+              <span>{isRTL ? 'فريق القيادة' : 'Leadership Team'}</span>
+            </div>
+            <h2 className='text-2xl sm:text-3xl md:text-4xl font-black text-[#000e1f] mb-3 leading-tight'>
+              {isRTL ? 'قيادتنا تصنع الفرق' : 'Our Leadership Makes the Difference'}
+            </h2>
+            <p className='text-neutral-500 text-sm leading-relaxed'>
+              {isRTL ? 'فريق من الخبراء يقود رحلتنا نحو مستقبل أفضل في عالم العقارات' : 'A team of experts leading our journey toward a better real estate future'}
+            </p>
+            <div className='flex items-center justify-center gap-3 mt-4'>
+              <div className='h-px w-14 bg-gradient-to-l from-[#c9952a] to-transparent' />
+              <span className='w-2 h-2 rounded-full bg-[#c9952a]' />
+              <div className='h-px w-14 bg-gradient-to-r from-[#c9952a] to-transparent' />
+            </div>
+          </div>
+
+          {/* Desktop: 3-col grid */}
+          <div className='hidden lg:grid lg:grid-cols-3 gap-6'>
+            {leaders.map((leader, idx) => {
+              const imgSrc = leader.imageUrl
+                ? (leader.imageUrl.startsWith('http') ? leader.imageUrl : `/uploads/about/${leader.imageUrl.split('/').pop()}`)
+                : (leader.img || '/assets/images/really-logo.png');
+              return (
+                <Link to='/about' key={idx}
+                  className='group relative bg-white flex flex-col rounded-[28px] overflow-hidden
+                    shadow-[0_4px_24px_rgba(0,14,31,0.08)]
+                    hover:shadow-[0_20px_60px_rgba(0,14,31,0.16),0_0_0_2px_rgba(201,149,42,0.5)]
+                    hover:-translate-y-2 transition-all duration-500 ease-out'
+                >
+                  <div className='absolute top-0 inset-x-0 h-[3px] z-20 overflow-hidden rounded-t-[28px]'>
+                    <div className='h-full w-full bg-gradient-to-r from-transparent via-[#f0d897] to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700' />
+                    <div className='absolute inset-0 bg-gradient-to-r from-[#c9952a] via-[#f0d897] to-[#775a1a] opacity-60' />
+                  </div>
+                  <div className='relative w-full overflow-hidden flex-shrink-0' style={{ height:'clamp(200px,30vw,280px)' }}>
+                    <img src={imgSrc} alt={isRTL ? leader.name : (leader.nameEn || leader.name)}
+                      className='w-full h-full object-cover object-top group-hover:scale-[1.06] transition-transform duration-700 ease-out'
+                      onError={e => { e.target.src='/assets/images/really-logo.png'; }}
+                    />
+                    <div className='absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent' />
+                  </div>
+                  <div className='flex-1 px-5 pb-5 pt-4 flex flex-col gap-2.5 bg-white'>
+                    <h3 className='font-black text-[#000e1f] leading-snug text-lg'>
+                      {isRTL ? leader.name : (leader.nameEn || leader.name)}
+                    </h3>
+                    <span className='inline-flex items-center gap-1 text-[11px] font-bold text-white px-3 py-1 self-start'
+                      style={{ backgroundColor: leader.tagColor, borderRadius:'20px' }}>
+                      <span className='material-symbols-outlined text-[12px]'>verified</span>
+                      {isRTL ? leader.role : (leader.roleEn || leader.role)}
+                    </span>
+                    <div className='relative h-px overflow-hidden'>
+                      <div className='absolute inset-0 bg-gradient-to-r from-[#c9952a]/30 to-transparent' />
+                      <div className='absolute inset-y-0 start-0 w-0 bg-gradient-to-r from-[#c9952a] to-[#f0d897] group-hover:w-full transition-all duration-700' />
+                    </div>
+                    <p className='text-xs text-neutral-500 leading-relaxed line-clamp-2 flex-1'>
+                      «{isRTL ? leader.quote : (leader.quoteEn || leader.quote)}»
+                    </p>
+                    <div className='inline-flex items-center gap-1.5 text-xs font-bold text-[#c9952a] mt-1'>
+                      <span>{isRTL ? 'عرض الملف' : 'View Profile'}</span>
+                      <span className={`material-symbols-outlined text-[15px] ${!isRTL ? 'rotate-180' : ''}`}>arrow_left_alt</span>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+
+          {/* Mobile: horizontal scroll */}
+          <div
+            className='flex lg:hidden gap-4 overflow-x-auto pb-3 snap-x snap-mandatory scroll-smooth'
+            style={{ scrollbarWidth:'none', msOverflowStyle:'none', WebkitOverflowScrolling:'touch' }}
+          >
+            {leaders.map((leader, idx) => {
+              const imgSrc = leader.imageUrl
+                ? (leader.imageUrl.startsWith('http') ? leader.imageUrl : `/uploads/about/${leader.imageUrl.split('/').pop()}`)
+                : (leader.img || '/assets/images/really-logo.png');
+              return (
+                <Link to='/about' key={idx}
+                  className='flex-shrink-0 w-[72vw] sm:w-[44vw] snap-start
+                    group relative bg-white flex flex-col rounded-[24px] overflow-hidden
+                    shadow-[0_4px_20px_rgba(0,14,31,0.08)] hover:shadow-[0_12px_40px_rgba(201,149,42,0.2)]
+                    transition-all duration-300'
+                >
+                  <div className='absolute top-0 inset-x-0 h-[3px] z-20'>
+                    <div className='absolute inset-0 bg-gradient-to-r from-[#c9952a] via-[#f0d897] to-[#775a1a] opacity-60' />
+                  </div>
+                  <div className='relative w-full overflow-hidden flex-shrink-0' style={{ height:'clamp(170px,55vw,230px)' }}>
+                    <img src={imgSrc} alt={isRTL ? leader.name : (leader.nameEn || leader.name)}
+                      className='w-full h-full object-cover object-top'
+                      onError={e => { e.target.src='/assets/images/really-logo.png'; }}
+                    />
+                    <div className='absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent' />
+                  </div>
+                  <div className='flex-1 px-4 pb-4 pt-3 flex flex-col gap-2 bg-white'>
+                    <h3 className='font-black text-[#000e1f] leading-snug text-base'
+                      style={{ wordBreak:'break-word', overflowWrap:'break-word' }}>
+                      {isRTL ? leader.name : (leader.nameEn || leader.name)}
+                    </h3>
+                    <span className='inline-flex items-center gap-1 text-[10px] font-bold text-white px-2.5 py-0.5 self-start'
+                      style={{ backgroundColor: leader.tagColor, borderRadius:'20px' }}>
+                      {isRTL ? leader.role : (leader.roleEn || leader.role)}
+                    </span>
+                    <p className='text-[11px] text-neutral-500 leading-relaxed line-clamp-2'>
+                      «{isRTL ? leader.quote : (leader.quoteEn || leader.quote)}»
+                    </p>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+
+          {/* Link to full about page */}
+          <div className='text-center mt-10'>
+            <Link to='/about'
+              className='inline-flex items-center gap-2 px-8 py-3 rounded-2xl font-black text-sm text-[#000e1f] pharaoh-gold-gradient hover:scale-105 active:scale-95 transition-all shadow-lg'
+            >
+              <span>{isRTL ? 'اعرف أكثر عن فريقنا' : 'Meet Our Full Team'}</span>
+              <span className={`material-symbols-outlined text-[18px] ${!isRTL ? 'rotate-180' : ''}`}>arrow_left_alt</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 4. ARCHITECTURAL VALUE PROPOSITIONS (Why Pharaohs Future) ── */}
       <section className='max-w-7xl mx-auto px-6 lg:px-12 py-16 lg:py-20 w-full'>
         <div className='text-center max-w-2xl mx-auto mb-12'>
           <div className='inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#c9952a]/15 text-[#775a1a] text-xs font-bold mb-3'>
@@ -447,7 +578,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── 4. FEATURED PROJECTS (From Real Database) ── */}
+
+      {/* ── 5. FEATURED PROJECTS (From Real Database) ── */}
       <section id='projects' className='max-w-7xl mx-auto px-6 lg:px-12 py-12 lg:py-16 w-full'>
         <div className='flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10'>
           <div>
@@ -574,140 +706,6 @@ export default function HomePage() {
             })}
           </div>
         )}
-      </section>
-
-      {/* ── 5. LEADERSHIP SECTION ── */}
-      <section className='relative w-full overflow-hidden py-16 lg:py-20' style={{ background: 'linear-gradient(180deg,#f0f4f8 0%,#e8edf5 100%)' }}>
-        <div className='absolute inset-0 opacity-[0.03]' style={{ backgroundImage:'radial-gradient(circle,#c9952a 1px,transparent 1px)', backgroundSize:'28px 28px' }} />
-        <div className='absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-[#c9952a] to-transparent' />
-
-        <div className='relative z-10 max-w-7xl mx-auto px-6 lg:px-12'>
-          {/* Header */}
-          <div className='text-center max-w-2xl mx-auto mb-12'>
-            <div className='inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#c9952a]/15 border border-[#c9952a]/30 text-[#775a1a] text-xs font-bold mb-4'>
-              <span className='material-symbols-outlined text-[15px] text-[#c9952a]'>military_tech</span>
-              <span>{isRTL ? 'فريق القيادة' : 'Leadership Team'}</span>
-            </div>
-            <h2 className='text-2xl sm:text-3xl md:text-4xl font-black text-[#000e1f] mb-3 leading-tight'>
-              {isRTL ? 'قيادتنا تصنع الفرق' : 'Our Leadership Makes the Difference'}
-            </h2>
-            <p className='text-neutral-500 text-sm leading-relaxed'>
-              {isRTL ? 'فريق من الخبراء يقود رحلتنا نحو مستقبل أفضل في عالم العقارات' : 'A team of experts leading our journey toward a better real estate future'}
-            </p>
-            <div className='flex items-center justify-center gap-3 mt-4'>
-              <div className='h-px w-14 bg-gradient-to-l from-[#c9952a] to-transparent' />
-              <span className='w-2 h-2 rounded-full bg-[#c9952a]' />
-              <div className='h-px w-14 bg-gradient-to-r from-[#c9952a] to-transparent' />
-            </div>
-          </div>
-
-          {/* Desktop: 3-col grid */}
-          <div className='hidden lg:grid lg:grid-cols-3 gap-6'>
-            {leaders.map((leader, idx) => {
-              const imgSrc = leader.imageUrl
-                ? (leader.imageUrl.startsWith('http') ? leader.imageUrl : `/uploads/about/${leader.imageUrl.split('/').pop()}`)
-                : (leader.img || '/assets/images/really-logo.png');
-              return (
-                <Link to='/about' key={idx}
-                  className='group relative bg-white flex flex-col rounded-[28px] overflow-hidden
-                    shadow-[0_4px_24px_rgba(0,14,31,0.08)]
-                    hover:shadow-[0_20px_60px_rgba(0,14,31,0.16),0_0_0_2px_rgba(201,149,42,0.5)]
-                    hover:-translate-y-2 transition-all duration-500 ease-out'
-                >
-                  {/* Shimmer line */}
-                  <div className='absolute top-0 inset-x-0 h-[3px] z-20 overflow-hidden rounded-t-[28px]'>
-                    <div className='h-full w-full bg-gradient-to-r from-transparent via-[#f0d897] to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700' />
-                    <div className='absolute inset-0 bg-gradient-to-r from-[#c9952a] via-[#f0d897] to-[#775a1a] opacity-60' />
-                  </div>
-                  {/* Photo */}
-                  <div className='relative w-full overflow-hidden flex-shrink-0' style={{ height:'clamp(200px,30vw,280px)' }}>
-                    <img src={imgSrc} alt={isRTL ? leader.name : (leader.nameEn || leader.name)}
-                      className='w-full h-full object-cover object-top group-hover:scale-[1.06] transition-transform duration-700 ease-out'
-                      onError={e => { e.target.src='/assets/images/really-logo.png'; }}
-                    />
-                    <div className='absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent' />
-                  </div>
-                  {/* Content */}
-                  <div className='flex-1 px-5 pb-5 pt-4 flex flex-col gap-2.5 bg-white'>
-                    <h3 className='font-black text-[#000e1f] leading-snug text-lg'>
-                      {isRTL ? leader.name : (leader.nameEn || leader.name)}
-                    </h3>
-                    <span className='inline-flex items-center gap-1 text-[11px] font-bold text-white px-3 py-1 self-start'
-                      style={{ backgroundColor: leader.tagColor, borderRadius:'20px' }}>
-                      <span className='material-symbols-outlined text-[12px]'>verified</span>
-                      {isRTL ? leader.role : (leader.roleEn || leader.role)}
-                    </span>
-                    <div className='relative h-px overflow-hidden'>
-                      <div className='absolute inset-0 bg-gradient-to-r from-[#c9952a]/30 to-transparent' />
-                      <div className='absolute inset-y-0 start-0 w-0 bg-gradient-to-r from-[#c9952a] to-[#f0d897] group-hover:w-full transition-all duration-700' />
-                    </div>
-                    <p className='text-xs text-neutral-500 leading-relaxed line-clamp-2 flex-1'>
-                      «{isRTL ? leader.quote : (leader.quoteEn || leader.quote)}»
-                    </p>
-                    <div className='inline-flex items-center gap-1.5 text-xs font-bold text-[#c9952a] mt-1'>
-                      <span>{isRTL ? 'عرض الملف' : 'View Profile'}</span>
-                      <span className={`material-symbols-outlined text-[15px] ${!isRTL ? 'rotate-180' : ''}`}>arrow_left_alt</span>
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-
-          {/* Mobile: horizontal scroll */}
-          <div
-            className='flex lg:hidden gap-4 overflow-x-auto pb-3 snap-x snap-mandatory scroll-smooth'
-            style={{ scrollbarWidth:'none', msOverflowStyle:'none', WebkitOverflowScrolling:'touch' }}
-          >
-            {leaders.map((leader, idx) => {
-              const imgSrc = leader.imageUrl
-                ? (leader.imageUrl.startsWith('http') ? leader.imageUrl : `/uploads/about/${leader.imageUrl.split('/').pop()}`)
-                : (leader.img || '/assets/images/really-logo.png');
-              return (
-                <Link to='/about' key={idx}
-                  className='flex-shrink-0 w-[72vw] sm:w-[44vw] snap-start
-                    group relative bg-white flex flex-col rounded-[24px] overflow-hidden
-                    shadow-[0_4px_20px_rgba(0,14,31,0.08)] hover:shadow-[0_12px_40px_rgba(201,149,42,0.2)]
-                    transition-all duration-300'
-                >
-                  <div className='absolute top-0 inset-x-0 h-[3px] z-20'>
-                    <div className='absolute inset-0 bg-gradient-to-r from-[#c9952a] via-[#f0d897] to-[#775a1a] opacity-60' />
-                  </div>
-                  <div className='relative w-full overflow-hidden flex-shrink-0' style={{ height:'clamp(170px,55vw,230px)' }}>
-                    <img src={imgSrc} alt={isRTL ? leader.name : (leader.nameEn || leader.name)}
-                      className='w-full h-full object-cover object-top'
-                      onError={e => { e.target.src='/assets/images/really-logo.png'; }}
-                    />
-                    <div className='absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent' />
-                  </div>
-                  <div className='flex-1 px-4 pb-4 pt-3 flex flex-col gap-2 bg-white'>
-                    <h3 className='font-black text-[#000e1f] leading-snug text-base'
-                      style={{ wordBreak:'break-word', overflowWrap:'break-word' }}>
-                      {isRTL ? leader.name : (leader.nameEn || leader.name)}
-                    </h3>
-                    <span className='inline-flex items-center gap-1 text-[10px] font-bold text-white px-2.5 py-0.5 self-start'
-                      style={{ backgroundColor: leader.tagColor, borderRadius:'20px' }}>
-                      {isRTL ? leader.role : (leader.roleEn || leader.role)}
-                    </span>
-                    <p className='text-[11px] text-neutral-500 leading-relaxed line-clamp-2'>
-                      «{isRTL ? leader.quote : (leader.quoteEn || leader.quote)}»
-                    </p>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-
-          {/* Link to full about page */}
-          <div className='text-center mt-10'>
-            <Link to='/about'
-              className='inline-flex items-center gap-2 px-8 py-3 rounded-2xl font-black text-sm text-[#000e1f] pharaoh-gold-gradient hover:scale-105 active:scale-95 transition-all shadow-lg'
-            >
-              <span>{isRTL ? 'اعرف أكثر عن فريقنا' : 'Meet Our Full Team'}</span>
-              <span className={`material-symbols-outlined text-[18px] ${!isRTL ? 'rotate-180' : ''}`}>arrow_left_alt</span>
-            </Link>
-          </div>
-        </div>
       </section>
 
       {/* ── 6. STATS & MILESTONES (Prestige Navy Bar) ── */}
