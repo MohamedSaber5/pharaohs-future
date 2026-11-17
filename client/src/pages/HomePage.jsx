@@ -376,7 +376,78 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── 3. LEADERSHIP SECTION ── */}
+      {/* ── 3. ARCHITECTURAL VALUE PROPOSITIONS (Why Pharaohs Future) ── */}
+      <section className='max-w-7xl mx-auto px-6 lg:px-12 py-16 lg:py-20 w-full'>
+        <div className='text-center max-w-2xl mx-auto mb-12'>
+          <div className='inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#c9952a]/15 text-[#775a1a] text-xs font-bold mb-3'>
+            <span className='w-2 h-2 rounded-full bg-[#c9952a]' />
+            {t("home.heritageBadge", "معايير الريادة والتميز")}
+          </div>
+          <h2 className='text-2xl sm:text-3xl font-extrabold text-[#000e1f] leading-tight'>
+            {isRTL ? (
+              <>لماذا يختار كبار المستثمرين <span className='text-[#c9952a]'>مستقبل الفراعنة</span>؟</>
+            ) : (
+              <>Why Discerning Investors Choose <span className='text-[#c9952a]'>Pharaohs Future</span>?</>
+            )}
+          </h2>
+          <p className='text-sm text-neutral-500 mt-2'>
+            {t("home.heritageSub", "نضع بين أيديكم خبرة عريقة وحلولاً استثمارية مستدامة تضمن أقصى عوائد مالية وأعلى مستويات الرفاهية")}
+          </p>
+        </div>
+
+        {/* Desktop: 4-col grid */}
+        <div className='hidden md:grid md:grid-cols-2 lg:grid-cols-4 gap-6'>
+          {[
+            { icon: 'diamond',    title: t("home.pillar1Title","تصاميم هندسية استثنائية"),   desc: t("home.pillar1Desc","مشاريع مصممة بالتعاون مع أكبر المكاتب الاستشارية العالمية لتوفير بيئة عصرية ذكية.") },
+            { icon: 'trending_up', title: t("home.pillar3Title","أعلى عائد استثماري (ROI)"), desc: t("home.pillar3Desc","دراسات جدوى متقدمة تضمن نمواً متواصلاً في قيمة العقار وعوائد إيجارية مجزية.") },
+            { icon: 'pin_drop',   title: t("home.pillar2Title","مواقع استراتيجية حيوية"),   desc: t("home.pillar2Desc","اختيار دقيق للمواقع في أسوان الجديدة القريبة من أهم المحاور الرئيسية والمناظر النيلية.") },
+            { icon: 'handshake',  title: t("home.pillar4Title","التزام صارم بالتسليم"),     desc: t("home.pillar4Desc","أنظمة تقسيط مدروسة والتزام دقيق بالمواعيد بدون أي رسوم خفية مع تسهيلات مميزة.") },
+          ].map((item) => (
+            <div key={item.title} className='p-6 rounded-3xl bg-white border border-neutral-100 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 group flex flex-col justify-between'>
+              <div>
+                <div className='w-13 h-13 rounded-2xl bg-[#000e1f] text-[#c9952a] flex items-center justify-center mb-5 group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-[#c9952a]/20 transition-all duration-300'>
+                  <span className='material-symbols-outlined text-[26px]'>{item.icon}</span>
+                </div>
+                <h3 className='text-base font-bold text-[#000e1f] mb-2 group-hover:text-[#c9952a] transition-colors'>{item.title}</h3>
+                <p className='text-xs text-neutral-500 leading-relaxed'>{item.desc}</p>
+              </div>
+              <div className='mt-4 pt-3 border-t border-neutral-50 flex items-center gap-1.5 text-xs font-bold text-[#c9952a]'>
+                <span>{isRTL ? "معايير معتمدة" : "Certified Standard"}</span>
+                <span className='material-symbols-outlined text-[16px]'>check_circle</span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Mobile: horizontal scroll */}
+        <div
+          className='flex md:hidden gap-4 overflow-x-auto pb-3 snap-x snap-mandatory scroll-smooth'
+          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}
+        >
+          {[
+            { icon: 'diamond',    title: t("home.pillar1Title","تصاميم هندسية استثنائية"),   desc: t("home.pillar1Desc","مشاريع مصممة بالتعاون مع أكبر المكاتب الاستشارية العالمية لتوفير بيئة عصرية ذكية.") },
+            { icon: 'trending_up', title: t("home.pillar3Title","أعلى عائد استثماري (ROI)"), desc: t("home.pillar3Desc","دراسات جدوى متقدمة تضمن نمواً متواصلاً في قيمة العقار وعوائد إيجارية مجزية.") },
+            { icon: 'pin_drop',   title: t("home.pillar2Title","مواقع استراتيجية حيوية"),   desc: t("home.pillar2Desc","اختيار دقيق للمواقع في أسوان الجديدة القريبة من أهم المحاور الرئيسية والمناظر النيلية.") },
+            { icon: 'handshake',  title: t("home.pillar4Title","التزام صارم بالتسليم"),     desc: t("home.pillar4Desc","أنظمة تقسيط مدروسة والتزام دقيق بالمواعيد بدون أي رسوم خفية مع تسهيلات مميزة.") },
+          ].map((item) => (
+            <div key={item.title} className='flex-shrink-0 w-[72vw] snap-start p-5 rounded-3xl bg-white border border-neutral-100 shadow-sm flex flex-col justify-between'>
+              <div>
+                <div className='w-11 h-11 rounded-2xl bg-[#000e1f] text-[#c9952a] flex items-center justify-center mb-4'>
+                  <span className='material-symbols-outlined text-[22px]'>{item.icon}</span>
+                </div>
+                <h3 className='text-sm font-bold text-[#000e1f] mb-1.5'>{item.title}</h3>
+                <p className='text-[11px] text-neutral-500 leading-relaxed'>{item.desc}</p>
+              </div>
+              <div className='mt-3 pt-2.5 border-t border-neutral-50 flex items-center gap-1 text-[11px] font-bold text-[#c9952a]'>
+                <span>{isRTL ? "معايير معتمدة" : "Certified Standard"}</span>
+                <span className='material-symbols-outlined text-[13px]'>check_circle</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── 4. LEADERSHIP SECTION ── */}
       <section className='relative w-full overflow-hidden py-16 lg:py-20' style={{ background: 'linear-gradient(180deg,#f0f4f8 0%,#e8edf5 100%)' }}>
         <div className='absolute inset-0 opacity-[0.03]' style={{ backgroundImage:'radial-gradient(circle,#c9952a 1px,transparent 1px)', backgroundSize:'28px 28px' }} />
         <div className='absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-[#c9952a] to-transparent' />
@@ -506,78 +577,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-
-      {/* ── 4. ARCHITECTURAL VALUE PROPOSITIONS (Why Pharaohs Future) ── */}
-      <section className='max-w-7xl mx-auto px-6 lg:px-12 py-16 lg:py-20 w-full'>
-        <div className='text-center max-w-2xl mx-auto mb-12'>
-          <div className='inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#c9952a]/15 text-[#775a1a] text-xs font-bold mb-3'>
-            <span className='w-2 h-2 rounded-full bg-[#c9952a]' />
-            {t("home.heritageBadge", "معايير الريادة والتميز")}
-          </div>
-          <h2 className='text-2xl sm:text-3xl font-extrabold text-[#000e1f] leading-tight'>
-            {isRTL ? (
-              <>لماذا يختار كبار المستثمرين <span className='text-[#c9952a]'>مستقبل الفراعنة</span>؟</>
-            ) : (
-              <>Why Discerning Investors Choose <span className='text-[#c9952a]'>Pharaohs Future</span>?</>
-            )}
-          </h2>
-          <p className='text-sm text-neutral-500 mt-2'>
-            {t("home.heritageSub", "نضع بين أيديكم خبرة عريقة وحلولاً استثمارية مستدامة تضمن أقصى عوائد مالية وأعلى مستويات الرفاهية")}
-          </p>
-        </div>
-
-        {/* Desktop: 4-col grid */}
-        <div className='hidden md:grid md:grid-cols-2 lg:grid-cols-4 gap-6'>
-          {[
-            { icon: 'diamond',    title: t("home.pillar1Title","تصاميم هندسية استثنائية"),   desc: t("home.pillar1Desc","مشاريع مصممة بالتعاون مع أكبر المكاتب الاستشارية العالمية لتوفير بيئة عصرية ذكية.") },
-            { icon: 'trending_up', title: t("home.pillar3Title","أعلى عائد استثماري (ROI)"), desc: t("home.pillar3Desc","دراسات جدوى متقدمة تضمن نمواً متواصلاً في قيمة العقار وعوائد إيجارية مجزية.") },
-            { icon: 'pin_drop',   title: t("home.pillar2Title","مواقع استراتيجية حيوية"),   desc: t("home.pillar2Desc","اختيار دقيق للمواقع في أسوان الجديدة القريبة من أهم المحاور الرئيسية والمناظر النيلية.") },
-            { icon: 'handshake',  title: t("home.pillar4Title","التزام صارم بالتسليم"),     desc: t("home.pillar4Desc","أنظمة تقسيط مدروسة والتزام دقيق بالمواعيد بدون أي رسوم خفية مع تسهيلات مميزة.") },
-          ].map((item) => (
-            <div key={item.title} className='p-6 rounded-3xl bg-white border border-neutral-100 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 group flex flex-col justify-between'>
-              <div>
-                <div className='w-13 h-13 rounded-2xl bg-[#000e1f] text-[#c9952a] flex items-center justify-center mb-5 group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-[#c9952a]/20 transition-all duration-300'>
-                  <span className='material-symbols-outlined text-[26px]'>{item.icon}</span>
-                </div>
-                <h3 className='text-base font-bold text-[#000e1f] mb-2 group-hover:text-[#c9952a] transition-colors'>{item.title}</h3>
-                <p className='text-xs text-neutral-500 leading-relaxed'>{item.desc}</p>
-              </div>
-              <div className='mt-4 pt-3 border-t border-neutral-50 flex items-center gap-1.5 text-xs font-bold text-[#c9952a]'>
-                <span>{isRTL ? "معايير معتمدة" : "Certified Standard"}</span>
-                <span className='material-symbols-outlined text-[16px]'>check_circle</span>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Mobile: horizontal scroll */}
-        <div
-          className='flex md:hidden gap-4 overflow-x-auto pb-3 snap-x snap-mandatory scroll-smooth'
-          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}
-        >
-          {[
-            { icon: 'diamond',    title: t("home.pillar1Title","تصاميم هندسية استثنائية"),   desc: t("home.pillar1Desc","مشاريع مصممة بالتعاون مع أكبر المكاتب الاستشارية العالمية لتوفير بيئة عصرية ذكية.") },
-            { icon: 'trending_up', title: t("home.pillar3Title","أعلى عائد استثماري (ROI)"), desc: t("home.pillar3Desc","دراسات جدوى متقدمة تضمن نمواً متواصلاً في قيمة العقار وعوائد إيجارية مجزية.") },
-            { icon: 'pin_drop',   title: t("home.pillar2Title","مواقع استراتيجية حيوية"),   desc: t("home.pillar2Desc","اختيار دقيق للمواقع في أسوان الجديدة القريبة من أهم المحاور الرئيسية والمناظر النيلية.") },
-            { icon: 'handshake',  title: t("home.pillar4Title","التزام صارم بالتسليم"),     desc: t("home.pillar4Desc","أنظمة تقسيط مدروسة والتزام دقيق بالمواعيد بدون أي رسوم خفية مع تسهيلات مميزة.") },
-          ].map((item) => (
-            <div key={item.title} className='flex-shrink-0 w-[72vw] snap-start p-5 rounded-3xl bg-white border border-neutral-100 shadow-sm flex flex-col justify-between'>
-              <div>
-                <div className='w-11 h-11 rounded-2xl bg-[#000e1f] text-[#c9952a] flex items-center justify-center mb-4'>
-                  <span className='material-symbols-outlined text-[22px]'>{item.icon}</span>
-                </div>
-                <h3 className='text-sm font-bold text-[#000e1f] mb-1.5'>{item.title}</h3>
-                <p className='text-[11px] text-neutral-500 leading-relaxed'>{item.desc}</p>
-              </div>
-              <div className='mt-3 pt-2.5 border-t border-neutral-50 flex items-center gap-1 text-[11px] font-bold text-[#c9952a]'>
-                <span>{isRTL ? "معايير معتمدة" : "Certified Standard"}</span>
-                <span className='material-symbols-outlined text-[13px]'>check_circle</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
 
       {/* ── 5. FEATURED PROJECTS (From Real Database) ── */}
       <section id='projects' className='max-w-7xl mx-auto px-6 lg:px-12 py-12 lg:py-16 w-full'>
