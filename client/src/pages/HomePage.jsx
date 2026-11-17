@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useLanguage } from '@context/LanguageContext.jsx';
@@ -7,6 +7,9 @@ import unitService from '@services/unit.service.js';
 import adminService from '@services/admin.service.js';
 import { getImageUrl } from '@utils/imageHelper.js';
 import heroBgImg from '@assets/images/Abu Simbel Meets Nile Luxury.png';
+import ahmedElGohainiImg from '@assets/images/ahmed-elgohaini.jpeg';
+import ahmedElZeinyImg   from '@assets/images/ahmed-elzeiny.jpeg';
+import mohamedElHoutImg  from '@assets/images/mohamed-elhout.jpeg';
 
 const PLACEHOLDER_IMG = 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80';
 
@@ -31,6 +34,12 @@ export default function HomePage() {
 
   const [featuredUnits, setFeaturedUnits] = useState([]);
   const [unitsLoading, setUnitsLoading] = useState(true);
+
+  const [leaders, setLeaders] = useState([
+    { name:'م / أحمد الزيني', nameEn:'Eng. Ahmed El-Zeiny', role:'رئيس مجلس الإدارة', roleEn:'Chairman of the Board', quote:'العقار ليس مجرد مساحة نبني عليها، بل قيمة نصنعها وحياة نساهم في تشكيلها', quoteEn:"Real estate is not just a space we build on, but a value we create.", tagColor:'#c9952a', img: ahmedElZeinyImg, imageUrl:'' },
+    { name:'م / أحمد الجهيني', nameEn:'Eng. Ahmed El-Gohaini', role:'رئيس مجلس الإدارة', roleEn:'Chairman of the Board', quote:'لا نسعى إلى أن نكون جزءاً من سوق العقارات، بل نسعى إلى أن نكون جزءاً من صناعة مستقبله', quoteEn:"We don't seek to be part of the real estate market; we seek to shape its future.", tagColor:'#c9952a', img: ahmedElGohainiImg, imageUrl:'' },
+    { name:'م / محمد الحوت', nameEn:'Eng. Mohamed El-Hout', role:'المدير التنفيذي | CEO', roleEn:'Chief Executive Officer (CEO)', quote:'النجاح ليس في امتلاك رؤية عظيمة، بل في امتلاك القدرة على تحويلها إلى واقع يتجاوز التوقعات', quoteEn:"Success is not in having a great vision, but in having the ability to transform it.", tagColor:'#059669', img: mohamedElHoutImg, imageUrl:'' },
+  ]);
 
   // Search filter states
   const [activeTab, setActiveTab] = useState('all');
@@ -91,6 +100,20 @@ export default function HomePage() {
       })
       .catch((err) => console.error("Error loading units:", err))
       .finally(() => setUnitsLoading(false));
+
+    // 3. Load leaders from settings API
+    fetch('/api/v1/settings')
+      .then(r => r.ok ? r.json() : null)
+      .then(res => {
+        const data = res?.data ?? res ?? {};
+        if (data.leaders?.length) {
+          setLeaders(
+            [...data.leaders].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+              .map(l => ({ ...l, img: null }))
+          );
+        }
+      })
+      .catch(() => {});
   }, [isRTL]);
 
   const handleSearchSubmit = (e) => {
@@ -372,45 +395,52 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6'>
+        {/* Desktop: 4-col grid */}
+        <div className='hidden md:grid md:grid-cols-2 lg:grid-cols-4 gap-6'>
           {[
-            {
-              icon: 'diamond',
-              title: t("home.pillar1Title", "تصاميم هندسية استثنائية"),
-              desc: t("home.pillar1Desc", "مشاريع مصممة بالتعاون مع أكبر المكاتب الاستشارية العالمية لتوفير بيئة عصرية ذكية."),
-            },
-            {
-              icon: 'trending_up',
-              title: t("home.pillar3Title", "أعلى عائد استثماري (ROI)"),
-              desc: t("home.pillar3Desc", "دراسات جدوى متقدمة تضمن نمواً متواصلاً في قيمة العقار وعوائد إيجارية مجزية."),
-            },
-            {
-              icon: 'pin_drop',
-              title: t("home.pillar2Title", "مواقع استراتيجية حيوية"),
-              desc: t("home.pillar2Desc", "اختيار دقيق للمواقع في أسوان الجديدة القريبة من أهم المحاور الرئيسية والمناظر النيلية."),
-            },
-            {
-              icon: 'handshake',
-              title: t("home.pillar4Title", "التزام صارم بالتسليم"),
-              desc: t("home.pillar4Desc", "أنظمة تقسيط مدروسة والتزام دقيق بالمواعيد بدون أي رسوم خفية مع تسهيلات مميزة."),
-            },
+            { icon: 'diamond',    title: t("home.pillar1Title","تصاميم هندسية استثنائية"),   desc: t("home.pillar1Desc","مشاريع مصممة بالتعاون مع أكبر المكاتب الاستشارية العالمية لتوفير بيئة عصرية ذكية.") },
+            { icon: 'trending_up', title: t("home.pillar3Title","أعلى عائد استثماري (ROI)"), desc: t("home.pillar3Desc","دراسات جدوى متقدمة تضمن نمواً متواصلاً في قيمة العقار وعوائد إيجارية مجزية.") },
+            { icon: 'pin_drop',   title: t("home.pillar2Title","مواقع استراتيجية حيوية"),   desc: t("home.pillar2Desc","اختيار دقيق للمواقع في أسوان الجديدة القريبة من أهم المحاور الرئيسية والمناظر النيلية.") },
+            { icon: 'handshake',  title: t("home.pillar4Title","التزام صارم بالتسليم"),     desc: t("home.pillar4Desc","أنظمة تقسيط مدروسة والتزام دقيق بالمواعيد بدون أي رسوم خفية مع تسهيلات مميزة.") },
           ].map((item) => (
-            <div
-              key={item.title}
-              className='p-6 rounded-3xl bg-white border border-neutral-100 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 group flex flex-col justify-between'
-            >
+            <div key={item.title} className='p-6 rounded-3xl bg-white border border-neutral-100 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 group flex flex-col justify-between'>
               <div>
                 <div className='w-13 h-13 rounded-2xl bg-[#000e1f] text-[#c9952a] flex items-center justify-center mb-5 group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-[#c9952a]/20 transition-all duration-300'>
                   <span className='material-symbols-outlined text-[26px]'>{item.icon}</span>
                 </div>
-                <h3 className='text-base font-bold text-[#000e1f] mb-2 group-hover:text-[#c9952a] transition-colors'>
-                  {item.title}
-                </h3>
+                <h3 className='text-base font-bold text-[#000e1f] mb-2 group-hover:text-[#c9952a] transition-colors'>{item.title}</h3>
                 <p className='text-xs text-neutral-500 leading-relaxed'>{item.desc}</p>
               </div>
               <div className='mt-4 pt-3 border-t border-neutral-50 flex items-center gap-1.5 text-xs font-bold text-[#c9952a]'>
                 <span>{isRTL ? "معايير معتمدة" : "Certified Standard"}</span>
                 <span className='material-symbols-outlined text-[16px]'>check_circle</span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Mobile: horizontal scroll */}
+        <div
+          className='flex md:hidden gap-4 overflow-x-auto pb-3 snap-x snap-mandatory scroll-smooth'
+          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}
+        >
+          {[
+            { icon: 'diamond',    title: t("home.pillar1Title","تصاميم هندسية استثنائية"),   desc: t("home.pillar1Desc","مشاريع مصممة بالتعاون مع أكبر المكاتب الاستشارية العالمية لتوفير بيئة عصرية ذكية.") },
+            { icon: 'trending_up', title: t("home.pillar3Title","أعلى عائد استثماري (ROI)"), desc: t("home.pillar3Desc","دراسات جدوى متقدمة تضمن نمواً متواصلاً في قيمة العقار وعوائد إيجارية مجزية.") },
+            { icon: 'pin_drop',   title: t("home.pillar2Title","مواقع استراتيجية حيوية"),   desc: t("home.pillar2Desc","اختيار دقيق للمواقع في أسوان الجديدة القريبة من أهم المحاور الرئيسية والمناظر النيلية.") },
+            { icon: 'handshake',  title: t("home.pillar4Title","التزام صارم بالتسليم"),     desc: t("home.pillar4Desc","أنظمة تقسيط مدروسة والتزام دقيق بالمواعيد بدون أي رسوم خفية مع تسهيلات مميزة.") },
+          ].map((item) => (
+            <div key={item.title} className='flex-shrink-0 w-[72vw] snap-start p-5 rounded-3xl bg-white border border-neutral-100 shadow-sm flex flex-col justify-between'>
+              <div>
+                <div className='w-11 h-11 rounded-2xl bg-[#000e1f] text-[#c9952a] flex items-center justify-center mb-4'>
+                  <span className='material-symbols-outlined text-[22px]'>{item.icon}</span>
+                </div>
+                <h3 className='text-sm font-bold text-[#000e1f] mb-1.5'>{item.title}</h3>
+                <p className='text-[11px] text-neutral-500 leading-relaxed'>{item.desc}</p>
+              </div>
+              <div className='mt-3 pt-2.5 border-t border-neutral-50 flex items-center gap-1 text-[11px] font-bold text-[#c9952a]'>
+                <span>{isRTL ? "معايير معتمدة" : "Certified Standard"}</span>
+                <span className='material-symbols-outlined text-[13px]'>check_circle</span>
               </div>
             </div>
           ))}
@@ -546,7 +576,141 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* ── 5. STATS & MILESTONES (Prestige Navy Bar) ── */}
+      {/* ── 5. LEADERSHIP SECTION ── */}
+      <section className='relative w-full overflow-hidden py-16 lg:py-20' style={{ background: 'linear-gradient(180deg,#f0f4f8 0%,#e8edf5 100%)' }}>
+        <div className='absolute inset-0 opacity-[0.03]' style={{ backgroundImage:'radial-gradient(circle,#c9952a 1px,transparent 1px)', backgroundSize:'28px 28px' }} />
+        <div className='absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-[#c9952a] to-transparent' />
+
+        <div className='relative z-10 max-w-7xl mx-auto px-6 lg:px-12'>
+          {/* Header */}
+          <div className='text-center max-w-2xl mx-auto mb-12'>
+            <div className='inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#c9952a]/15 border border-[#c9952a]/30 text-[#775a1a] text-xs font-bold mb-4'>
+              <span className='material-symbols-outlined text-[15px] text-[#c9952a]'>military_tech</span>
+              <span>{isRTL ? 'فريق القيادة' : 'Leadership Team'}</span>
+            </div>
+            <h2 className='text-2xl sm:text-3xl md:text-4xl font-black text-[#000e1f] mb-3 leading-tight'>
+              {isRTL ? 'قيادتنا تصنع الفرق' : 'Our Leadership Makes the Difference'}
+            </h2>
+            <p className='text-neutral-500 text-sm leading-relaxed'>
+              {isRTL ? 'فريق من الخبراء يقود رحلتنا نحو مستقبل أفضل في عالم العقارات' : 'A team of experts leading our journey toward a better real estate future'}
+            </p>
+            <div className='flex items-center justify-center gap-3 mt-4'>
+              <div className='h-px w-14 bg-gradient-to-l from-[#c9952a] to-transparent' />
+              <span className='w-2 h-2 rounded-full bg-[#c9952a]' />
+              <div className='h-px w-14 bg-gradient-to-r from-[#c9952a] to-transparent' />
+            </div>
+          </div>
+
+          {/* Desktop: 3-col grid */}
+          <div className='hidden lg:grid lg:grid-cols-3 gap-6'>
+            {leaders.map((leader, idx) => {
+              const imgSrc = leader.imageUrl
+                ? (leader.imageUrl.startsWith('http') ? leader.imageUrl : `/uploads/about/${leader.imageUrl.split('/').pop()}`)
+                : (leader.img || '/assets/images/really-logo.png');
+              return (
+                <Link to='/about' key={idx}
+                  className='group relative bg-white flex flex-col rounded-[28px] overflow-hidden
+                    shadow-[0_4px_24px_rgba(0,14,31,0.08)]
+                    hover:shadow-[0_20px_60px_rgba(0,14,31,0.16),0_0_0_2px_rgba(201,149,42,0.5)]
+                    hover:-translate-y-2 transition-all duration-500 ease-out'
+                >
+                  {/* Shimmer line */}
+                  <div className='absolute top-0 inset-x-0 h-[3px] z-20 overflow-hidden rounded-t-[28px]'>
+                    <div className='h-full w-full bg-gradient-to-r from-transparent via-[#f0d897] to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700' />
+                    <div className='absolute inset-0 bg-gradient-to-r from-[#c9952a] via-[#f0d897] to-[#775a1a] opacity-60' />
+                  </div>
+                  {/* Photo */}
+                  <div className='relative w-full overflow-hidden flex-shrink-0' style={{ height:'clamp(200px,30vw,280px)' }}>
+                    <img src={imgSrc} alt={isRTL ? leader.name : (leader.nameEn || leader.name)}
+                      className='w-full h-full object-cover object-top group-hover:scale-[1.06] transition-transform duration-700 ease-out'
+                      onError={e => { e.target.src='/assets/images/really-logo.png'; }}
+                    />
+                    <div className='absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent' />
+                  </div>
+                  {/* Content */}
+                  <div className='flex-1 px-5 pb-5 pt-4 flex flex-col gap-2.5 bg-white'>
+                    <h3 className='font-black text-[#000e1f] leading-snug text-lg'>
+                      {isRTL ? leader.name : (leader.nameEn || leader.name)}
+                    </h3>
+                    <span className='inline-flex items-center gap-1 text-[11px] font-bold text-white px-3 py-1 self-start'
+                      style={{ backgroundColor: leader.tagColor, borderRadius:'20px' }}>
+                      <span className='material-symbols-outlined text-[12px]'>verified</span>
+                      {isRTL ? leader.role : (leader.roleEn || leader.role)}
+                    </span>
+                    <div className='relative h-px overflow-hidden'>
+                      <div className='absolute inset-0 bg-gradient-to-r from-[#c9952a]/30 to-transparent' />
+                      <div className='absolute inset-y-0 start-0 w-0 bg-gradient-to-r from-[#c9952a] to-[#f0d897] group-hover:w-full transition-all duration-700' />
+                    </div>
+                    <p className='text-xs text-neutral-500 leading-relaxed line-clamp-2 flex-1'>
+                      «{isRTL ? leader.quote : (leader.quoteEn || leader.quote)}»
+                    </p>
+                    <div className='inline-flex items-center gap-1.5 text-xs font-bold text-[#c9952a] mt-1'>
+                      <span>{isRTL ? 'عرض الملف' : 'View Profile'}</span>
+                      <span className={`material-symbols-outlined text-[15px] ${!isRTL ? 'rotate-180' : ''}`}>arrow_left_alt</span>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+
+          {/* Mobile: horizontal scroll */}
+          <div
+            className='flex lg:hidden gap-4 overflow-x-auto pb-3 snap-x snap-mandatory scroll-smooth'
+            style={{ scrollbarWidth:'none', msOverflowStyle:'none', WebkitOverflowScrolling:'touch' }}
+          >
+            {leaders.map((leader, idx) => {
+              const imgSrc = leader.imageUrl
+                ? (leader.imageUrl.startsWith('http') ? leader.imageUrl : `/uploads/about/${leader.imageUrl.split('/').pop()}`)
+                : (leader.img || '/assets/images/really-logo.png');
+              return (
+                <Link to='/about' key={idx}
+                  className='flex-shrink-0 w-[72vw] sm:w-[44vw] snap-start
+                    group relative bg-white flex flex-col rounded-[24px] overflow-hidden
+                    shadow-[0_4px_20px_rgba(0,14,31,0.08)] hover:shadow-[0_12px_40px_rgba(201,149,42,0.2)]
+                    transition-all duration-300'
+                >
+                  <div className='absolute top-0 inset-x-0 h-[3px] z-20'>
+                    <div className='absolute inset-0 bg-gradient-to-r from-[#c9952a] via-[#f0d897] to-[#775a1a] opacity-60' />
+                  </div>
+                  <div className='relative w-full overflow-hidden flex-shrink-0' style={{ height:'clamp(170px,55vw,230px)' }}>
+                    <img src={imgSrc} alt={isRTL ? leader.name : (leader.nameEn || leader.name)}
+                      className='w-full h-full object-cover object-top'
+                      onError={e => { e.target.src='/assets/images/really-logo.png'; }}
+                    />
+                    <div className='absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent' />
+                  </div>
+                  <div className='flex-1 px-4 pb-4 pt-3 flex flex-col gap-2 bg-white'>
+                    <h3 className='font-black text-[#000e1f] leading-snug text-base'
+                      style={{ wordBreak:'break-word', overflowWrap:'break-word' }}>
+                      {isRTL ? leader.name : (leader.nameEn || leader.name)}
+                    </h3>
+                    <span className='inline-flex items-center gap-1 text-[10px] font-bold text-white px-2.5 py-0.5 self-start'
+                      style={{ backgroundColor: leader.tagColor, borderRadius:'20px' }}>
+                      {isRTL ? leader.role : (leader.roleEn || leader.role)}
+                    </span>
+                    <p className='text-[11px] text-neutral-500 leading-relaxed line-clamp-2'>
+                      «{isRTL ? leader.quote : (leader.quoteEn || leader.quote)}»
+                    </p>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+
+          {/* Link to full about page */}
+          <div className='text-center mt-10'>
+            <Link to='/about'
+              className='inline-flex items-center gap-2 px-8 py-3 rounded-2xl font-black text-sm text-[#000e1f] pharaoh-gold-gradient hover:scale-105 active:scale-95 transition-all shadow-lg'
+            >
+              <span>{isRTL ? 'اعرف أكثر عن فريقنا' : 'Meet Our Full Team'}</span>
+              <span className={`material-symbols-outlined text-[18px] ${!isRTL ? 'rotate-180' : ''}`}>arrow_left_alt</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 6. STATS & MILESTONES (Prestige Navy Bar) ── */}
       <section className='bg-[#000e1f] py-16 text-white relative overflow-hidden'>
         <div className={`absolute top-0 ${isRTL ? "right-1/3" : "left-1/3"} w-80 h-80 rounded-full bg-[#c9952a]/10 blur-3xl pointer-events-none`} />
         <div className={`absolute bottom-0 ${isRTL ? "left-1/4" : "right-1/4"} w-80 h-80 rounded-full bg-[#775a1a]/10 blur-3xl pointer-events-none`} />
