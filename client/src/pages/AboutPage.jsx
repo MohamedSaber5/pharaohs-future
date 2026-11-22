@@ -2,9 +2,6 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@context/LanguageContext.jsx';
 import logoSrc from '@assets/images/really-logo.png';
-import ahmedElGohainiImg from '@assets/images/ahmed-elgohaini.jpeg';
-import ahmedElZeinyImg   from '@assets/images/ahmed-elzeiny.jpeg';
-import mohamedElHoutImg  from '@assets/images/mohamed-elhout.jpeg';
 import { PyramidIcon, PharaohPatternBackground, ScarabIcon, LotusIcon, AnkhIcon } from '@components/ui/PharaohIcons.jsx';
 
 /* ─────────────── Static fallback data ─────────────── */
@@ -23,7 +20,7 @@ const STATIC_LEADERS = [
     bio:     "نرى أن التطوير العقاري الحقيقي يبدأ بفهم الإنسان واحتياجاته، وينتهي بتقديم مجتمعات عمرانية تضيف إلى حياته قيمة حقيقية. لذلك نضع الجودة والتخطيط والابتكار في صميم فلسفتنا، ونسعى إلى تطوير مشروعات تجمع بين الرؤية المعمارية المدروسة والجدوى الاستثمارية والاحتياجات الفعلية للسوق. هدفنا أن يحمل كل مشروع بصمة تميز، وأن تكون كل تجربة مع مستقبل الفراعنة انعكاساً لالتزامنا بالجودة والثقة والتميز.",
     bioEn:   "We believe true real estate development starts with understanding people's needs and ends with delivering communities that add real value. Quality, planning and innovation are at the core of our philosophy.",
     imageUrl: "",
-    _staticImg: ahmedElZeinyImg,
+    _staticImg: null,
     tagColor: "#c9952a",
     deptTag: "مجلس الإدارة",
     deptTagEn: "Board of Directors",
@@ -43,7 +40,7 @@ const STATIC_LEADERS = [
     bio:     "نؤمن بأن الاستثمار الحقيقي يبدأ برؤية تسبق الواقع، وقرار يصنع الفرص، وطموح لا تحده حدود. ومن هذا المنطلق، نعمل على ترسيخ مستقبل الفراعنة ككيان استثماري يمتلك القدرة على اقتناص الفرص الواعدة، وصناعة قيمة اقتصادية وعمرانية ممتدة، وبناء علامة تجارية راسخة تستند إلى الثقة والاستدامة والقدرة على المنافسة. طموحنا لا يتوقف عند تطوير المشروعات، بل يمتد إلى بناء إرث استثماري يعكس رؤيتنا للمستقبل.",
     bioEn:   "We believe real investment begins with a vision that precedes reality. We work to establish Pharaohs Group as a leading investment entity capable of seizing promising opportunities and creating lasting economic and urban value.",
     imageUrl: "",
-    _staticImg: ahmedElGohainiImg,
+    _staticImg: null,
     tagColor: "#c9952a",
     deptTag: "مجلس الإدارة",
     deptTagEn: "Board of Directors",
@@ -63,7 +60,7 @@ const STATIC_LEADERS = [
     bio:     "أؤمن بأن المؤسسات العظيمة لا تُبنى بالقرارات وحدها، بل تُبنى بالأنظمة القوية، والكوادر المؤهلة، والثقافة المؤسسية التي تجعل الإنجاز أسلوب عمل. وتتمثل رؤيتي في قيادة منظومة تشغيلية وإدارية متكاملة قادرة على ترجمة استراتيجية الشركة إلى نتائج واقعية ومستدامة، من خلال رفع كفاءة الأداء، وتعظيم الاستفادة من الموارد، وتطوير رأس المال البشري، وترسيخ معايير واضحة للمساءلة والتميز. هدفي بناء مؤسسة لا تعتمد على الأفراد بقدر اعتمادها على قوة نظامها، وقادرة على النمو والتوسع والمنافسة بثبات.",
     bioEn:   "I believe great institutions are not built by decisions alone, but by strong systems, qualified human capital, and a culture that makes achievement a way of work. My vision is leading an integrated operational system that translates company strategy into sustainable results.",
     imageUrl: "",
-    _staticImg: mohamedElHoutImg,
+    _staticImg: null,
     tagColor: "#059669",
     deptTag: "القيادة التنفيذية",
     deptTagEn: "Executive Leadership",

@@ -141,13 +141,13 @@ export const deleteUnit = catchAsync(async (req, res, next) => {
   sendSuccess(res, 200, "تم حذف الوحدة");
 });
 
-// POST /units/upload-images
+// POST /units/upload-images → Cloudinary
 export const uploadUnitImagesController = catchAsync(async (req, res) => {
   if (!req.files || req.files.length === 0) {
     return res.status(400).json({ success: false, message: "لم يتم رفع أي صور" });
   }
-  const base = getBaseUrl(req);
-  const paths = req.files.map((f) => `/uploads/units/${f.filename}`);
-  const fullUrls = req.files.map((f) => `${base}/uploads/units/${f.filename}`);
-  sendSuccess(res, 200, "تم رفع الصور بنجاح", { urls: paths, fullUrls });
+  // Cloudinary multer-storage-cloudinary puts the secure URL in f.path
+  const urls     = req.files.map((f) => f.path);
+  const fullUrls = req.files.map((f) => f.path);
+  sendSuccess(res, 200, "تم رفع الصور بنجاح", { urls, fullUrls });
 });

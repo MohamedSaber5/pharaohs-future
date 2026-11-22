@@ -6,10 +6,10 @@ import projectService from '@services/project.service.js';
 import unitService from '@services/unit.service.js';
 import adminService from '@services/admin.service.js';
 import { getImageUrl } from '@utils/imageHelper.js';
-import heroBgImg from '@assets/images/Abu Simbel Meets Nile Luxury.png';
-import ahmedElGohainiImg from '@assets/images/ahmed-elgohaini.jpeg';
-import ahmedElZeinyImg   from '@assets/images/ahmed-elzeiny.jpeg';
-import mohamedElHoutImg  from '@assets/images/mohamed-elhout.jpeg';
+import heroBgImg from '@assets/images/hero-bg.jpg';
+
+// صور القيادة — تُرفع على Cloudinary عبر لوحة الإدارة
+const LEADER_PLACEHOLDER = null;
 
 const PLACEHOLDER_IMG = 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80';
 
@@ -36,9 +36,9 @@ export default function HomePage() {
   const [unitsLoading, setUnitsLoading] = useState(true);
 
   const [leaders, setLeaders] = useState([
-    { name:'م / أحمد الزيني', nameEn:'Eng. Ahmed El-Zeiny', role:'رئيس مجلس الإدارة', roleEn:'Chairman of the Board', quote:'العقار ليس مجرد مساحة نبني عليها، بل قيمة نصنعها وحياة نساهم في تشكيلها', quoteEn:"Real estate is not just a space we build on, but a value we create.", tagColor:'#c9952a', img: ahmedElZeinyImg, imageUrl:'' },
-    { name:'م / أحمد الجهيني', nameEn:'Eng. Ahmed El-Gohaini', role:'رئيس مجلس الإدارة', roleEn:'Chairman of the Board', quote:'لا نسعى إلى أن نكون جزءاً من سوق العقارات، بل نسعى إلى أن نكون جزءاً من صناعة مستقبله', quoteEn:"We don't seek to be part of the real estate market; we seek to shape its future.", tagColor:'#c9952a', img: ahmedElGohainiImg, imageUrl:'' },
-    { name:'م / محمد الحوت', nameEn:'Eng. Mohamed El-Hout', role:'المدير التنفيذي | CEO', roleEn:'Chief Executive Officer (CEO)', quote:'النجاح ليس في امتلاك رؤية عظيمة، بل في امتلاك القدرة على تحويلها إلى واقع يتجاوز التوقعات', quoteEn:"Success is not in having a great vision, but in having the ability to transform it.", tagColor:'#059669', img: mohamedElHoutImg, imageUrl:'' },
+    { name:'م / أحمد الزيني', nameEn:'Eng. Ahmed El-Zeiny', role:'رئيس مجلس الإدارة', roleEn:'Chairman of the Board', quote:'العقار ليس مجرد مساحة نبني عليها، بل قيمة نصنعها وحياة نساهم في تشكيلها', quoteEn:"Real estate is not just a space we build on, but a value we create.", tagColor:'#c9952a', img: null, imageUrl:'' },
+    { name:'م / أحمد الجهيني', nameEn:'Eng. Ahmed El-Gohaini', role:'رئيس مجلس الإدارة', roleEn:'Chairman of the Board', quote:'لا نسعى إلى أن نكون جزءاً من سوق العقارات، بل نسعى إلى أن نكون جزءاً من صناعة مستقبله', quoteEn:"We don't seek to be part of the real estate market; we seek to shape its future.", tagColor:'#c9952a', img: null, imageUrl:'' },
+    { name:'م / محمد الحوت', nameEn:'Eng. Mohamed El-Hout', role:'المدير التنفيذي | CEO', roleEn:'Chief Executive Officer (CEO)', quote:'النجاح ليس في امتلاك رؤية عظيمة، بل في امتلاك القدرة على تحويلها إلى واقع يتجاوز التوقعات', quoteEn:"Success is not in having a great vision, but in having the ability to transform it.", tagColor:'#059669', img: null, imageUrl:'' },
   ]);
 
   // Search filter states

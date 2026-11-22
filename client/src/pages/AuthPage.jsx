@@ -4,7 +4,7 @@ import { useAuth } from '@context/AuthContext.jsx';
 import { useLanguage } from '@context/LanguageContext.jsx';
 import authService from '@services/auth.service.js';
 import logo from '@assets/images/really-logo.png';
-import bgImg from '@assets/images/Aswan Sunset Waterfront with Luxury Resort Branding.png';
+import bgImg from '@assets/images/auth-bg.jpg';
 import toast from 'react-hot-toast';
 
 const DARK = '#000e1f';
