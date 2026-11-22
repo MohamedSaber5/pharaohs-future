@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { protect, restrictTo } from "../middlewares/auth.middleware.js";
-import { uploadAboutImage } from "../config/cloudinary.js";
+import { uploadAboutImage } from "../middlewares/upload.js";
 import {
   getUsers,
   updateUserRole,

@@ -38,6 +38,7 @@ coverage/
 # Misc
 .cache/
 *.tgz
+*.pem
 
 write_*.cjs
 write_*.mjs

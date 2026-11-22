@@ -1,12 +1,14 @@
 /**
- * upload.js — Re-exports all upload middlewares and helpers from the Cloudinary configuration.
- * Maintained for backward compatibility across all existing routes and controllers.
+ * upload.js — Re-exports all upload middlewares and helpers from AWS S3 configuration.
+ * All uploads stream directly to AWS S3 bucket in eu-north-1.
  */
 export {
   uploadProjectImages,
   uploadUnitImages,
   uploadAboutImage,
+  deleteS3Image,
   deleteCloudinaryImage,
+  extractS3Key,
   extractPublicId,
-  default as cloudinary,
-} from "../config/cloudinary.js";
+  default as s3Client,
+} from "../config/s3.js";
