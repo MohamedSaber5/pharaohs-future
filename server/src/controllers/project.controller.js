@@ -117,7 +117,7 @@ export const uploadImages = catchAsync(async (req, res) => {
   if (!req.files || req.files.length === 0) {
     return res.status(400).json({ success: false, message: "لم يتم رفع أي صور" });
   }
-  // Cloudinary multer-storage-cloudinary puts the secure URL in f.path
+  // Custom Cloudinary storage engine attaches secure_url to f.path
   const urls     = req.files.map((f) => f.path);
   const fullUrls = req.files.map((f) => f.path);
   sendSuccess(res, 200, "تم رفع الصور بنجاح", { urls, fullUrls });
