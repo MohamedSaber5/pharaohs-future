@@ -131,6 +131,15 @@ export const getSiteSettings = catchAsync(async (req, res) => {
     }
     await settings.save();
   }
+
+  // Ensure leaders and team members are sorted by display order
+  if (settings.leaders && Array.isArray(settings.leaders)) {
+    settings.leaders.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  }
+  if (settings.teamMembers && Array.isArray(settings.teamMembers)) {
+    settings.teamMembers.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  }
+
   sendSuccess(res, 200, "إعدادات الموقع", settings);
 });
 
@@ -158,11 +167,32 @@ export const updateSiteSettings = catchAsync(async (req, res) => {
     }
   }
 
+  // Preserve explicit order for leaders and team members
+  if (updates.leaders && Array.isArray(updates.leaders)) {
+    updates.leaders = updates.leaders.map((l, idx) => ({
+      ...l,
+      order: l.order !== undefined && l.order !== null && !isNaN(l.order) ? Number(l.order) : idx,
+    }));
+  }
+  if (updates.teamMembers && Array.isArray(updates.teamMembers)) {
+    updates.teamMembers = updates.teamMembers.map((m, idx) => ({
+      ...m,
+      order: m.order !== undefined && m.order !== null && !isNaN(m.order) ? Number(m.order) : idx,
+    }));
+  }
+
   let settings = await Setting.findOneAndUpdate({}, updates, {
     new: true,
     upsert: true,
     runValidators: true,
   });
+
+  if (settings.leaders && Array.isArray(settings.leaders)) {
+    settings.leaders.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  }
+  if (settings.teamMembers && Array.isArray(settings.teamMembers)) {
+    settings.teamMembers.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  }
 
   sendSuccess(res, 200, "تم تحديث إعدادات الموقع بنجاح", settings);
 });

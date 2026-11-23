@@ -7,7 +7,7 @@ import toast from "react-hot-toast";
 const defaultLeader = {
   name: "", nameEn: "", role: "", roleEn: "", org: "", orgEn: "",
   sectionTitle: "", sectionTitleEn: "", quote: "", quoteEn: "", bio: "", bioEn: "",
-  imageUrl: "", order: 0,
+  imageUrl: "", order: 0, tagColor: "#c9952a",
 };
 
 const defaultMember = {
@@ -33,12 +33,21 @@ export default function AdminAboutPage() {
     try {
       const res = await adminService.getSettings();
       const data = res?.data ?? res ?? {};
-      setLeaders(data.leaders?.length ? data.leaders : [
-        { ...defaultLeader, name: "م / أحمد الجهيني", nameEn: "Eng. Ahmed El-Gohaini", role: "المؤسس ورئيس مجلس الإدارة", roleEn: "Founder & Chairman", org: "مجموعة الفراعنة للاستثمار والتطوير العقاري", orgEn: "Pharaohs Group", sectionTitle: "رؤية الريادة وصناعة القيمة", sectionTitleEn: "Vision of Leadership & Value Creation", quote: "لا نسعى إلى أن نكون جزءاً من سوق العقارات، بل نسعى إلى أن نكون جزءاً من صناعة مستقبله", quoteEn: "We don't seek to be part of the real estate market; we seek to shape its future.", bio: "نؤمن بأن الاستثمار الحقيقي يبدأ برؤية تسبق الواقع، وقرار يصنع الفرص، وطموح لا تحده حدود. ومن هذا المنطلق، نعمل على ترسيخ مستقبل الفراعنة ككيان استثماري يمتلك القدرة على اقتناص الفرص الواعدة، وصناعة قيمة اقتصادية وعمرانية ممتدة.", bioEn: "We believe real investment begins with a vision that precedes reality. We work to establish Pharaohs Future as a leading investment entity.", imageUrl: "", order: 0 },
-        { ...defaultLeader, name: "م / أحمد الزيني", nameEn: "Eng. Ahmed El-Zeiny", role: "رئيس مجلس الإدارة", roleEn: "Chairman of the Board", org: "مجموعة الفراعنة للاستثمار والتطوير العقاري", orgEn: "Pharaohs Group", sectionTitle: "رؤية التطوير والابتكار العمراني", sectionTitleEn: "Vision for Development & Urban Innovation", quote: "العقار ليس مجرد مساحة نبني عليها، بل قيمة نصنعها وحياة نساهم في تشكيلها", quoteEn: "Real estate is not just a space we build on, but a value we create and a life we help shape.", bio: "نرى أن التطوير العقاري الحقيقي يبدأ بفهم الإنسان واحتياجاته، وينتهي بتقديم مجتمعات عمرانية تضيف إلى حياته قيمة حقيقية. لذلك نضع الجودة والتخطيط والابتكار في صميم فلسفتنا.", bioEn: "We believe true real estate development starts with understanding people's needs and ends with delivering communities that add real value to their lives.", imageUrl: "", order: 1 },
-        { ...defaultLeader, name: "م / محمد الحوت", nameEn: "Eng. Mohamed El-Hout", role: "الرئيس التنفيذي", roleEn: "Chief Executive Officer (CEO)", org: "شركة مستقبل الفراعنة للاستثمار والتطوير العقاري", orgEn: "Pharaohs Future", sectionTitle: "رؤية القيادة المؤسسية والإنجاز", sectionTitleEn: "Vision for Institutional Leadership & Achievement", quote: "النجاح ليس في امتلاك رؤية عظيمة، بل في امتلاك القدرة على تحويلها إلى واقع يتجاوز التوقعات", quoteEn: "Success is not in having a great vision, but in having the ability to transform it into a reality that exceeds expectations.", bio: "أؤمن بأن المؤسسات العظيمة لا تُبنى بالقرارات وحدها، بل تُبنى بالأنظمة القوية، والكوادر المؤهلة، والثقافة المؤسسية التي تجعل الإنجاز أسلوب عمل.", bioEn: "I believe great institutions are not built by decisions alone, but by strong systems, qualified human capital, and a culture that makes achievement a way of work.", imageUrl: "", order: 2 },
-      ]);
-      setTeamMembers(data.teamMembers ?? []);
+      const rawLeaders = data.leaders?.length ? data.leaders : [
+        { ...defaultLeader, name: "م / أحمد الجهيني", nameEn: "Eng. Ahmed El-Gohaini", role: "المؤسس ورئيس مجلس الإدارة", roleEn: "Founder & Chairman", org: "مجموعة الفراعنة للاستثمار والتطوير العقاري", orgEn: "Pharaohs Group", sectionTitle: "رؤية الريادة وصناعة القيمة", sectionTitleEn: "Vision of Leadership & Value Creation", quote: "لا نسعى إلى أن نكون جزءاً من سوق العقارات، بل نسعى إلى أن نكون جزءاً من صناعة مستقبله", quoteEn: "We don't seek to be part of the real estate market; we seek to shape its future.", bio: "نؤمن بأن الاستثمار الحقيقي يبدأ برؤية تسبق الواقع، وقرار يصنع الفرص، وطموح لا تحده حدود. ومن هذا المنطلق، نعمل على ترسيخ مستقبل الفراعنة ككيان استثماري يمتلك القدرة على اقتناص الفرص الواعدة، وصناعة قيمة اقتصادية وعمرانية ممتدة.", bioEn: "We believe real investment begins with a vision that precedes reality. We work to establish Pharaohs Future as a leading investment entity.", imageUrl: "", order: 0, tagColor: "#c9952a" },
+        { ...defaultLeader, name: "م / أحمد الزيني", nameEn: "Eng. Ahmed El-Zeiny", role: "رئيس مجلس الإدارة", roleEn: "Chairman of the Board", org: "مجموعة الفراعنة للاستثمار والتطوير العقاري", orgEn: "Pharaohs Group", sectionTitle: "رؤية التطوير والابتكار العمراني", sectionTitleEn: "Vision for Development & Urban Innovation", quote: "العقار ليس مجرد مساحة نبني عليها، بل قيمة نصنعها وحياة نساهم في تشكيلها", quoteEn: "Real estate is not just a space we build on, but a value we create and a life we help shape.", bio: "نرى أن التطوير العقاري الحقيقي يبدأ بفهم الإنسان واحتياجاته، وينتهي بتقديم مجتمعات عمرانية تضيف إلى حياته قيمة حقيقية. لذلك نضع الجودة والتخطيط والابتكار في صميم فلسفتنا.", bioEn: "We believe true real estate development starts with understanding people's needs and ends with delivering communities that add real value to their lives.", imageUrl: "", order: 1, tagColor: "#c9952a" },
+        { ...defaultLeader, name: "م / محمد الحوت", nameEn: "Eng. Mohamed El-Hout", role: "الرئيس التنفيذي", roleEn: "Chief Executive Officer (CEO)", org: "شركة مستقبل الفراعنة للاستثمار والتطوير العقاري", orgEn: "Pharaohs Future", sectionTitle: "رؤية القيادة المؤسسية والإنجاز", sectionTitleEn: "Vision for Institutional Leadership & Achievement", quote: "النجاح ليس في امتلاك رؤية عظيمة، بل في امتلاك القدرة على تحويلها إلى واقع يتجاوز التوقعات", quoteEn: "Success is not in having a great vision, but in having the ability to transform it into a reality that exceeds expectations.", bio: "أؤمن بأن المؤسسات العظيمة لا تُبنى بالقرارات وحدها، بل تُبنى بالأنظمة القوية، والكوادر المؤهلة، والثقافة المؤسسية التي تجعل الإنجاز أسلوب عمل.", bioEn: "I believe great institutions are not built by decisions alone, but by strong systems, qualified human capital, and a culture that makes achievement a way of work.", imageUrl: "", order: 2, tagColor: "#059669" },
+      ];
+      const sortedLeaders = [...rawLeaders]
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+        .map((l, i) => ({ ...l, order: i }));
+      setLeaders(sortedLeaders);
+
+      const rawTeam = data.teamMembers ?? [];
+      const sortedTeam = [...rawTeam]
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+        .map((m, i) => ({ ...m, order: i }));
+      setTeamMembers(sortedTeam);
     } catch {
       toast.error("تعذر تحميل بيانات صفحة من نحن");
     } finally {
@@ -49,13 +58,39 @@ export default function AdminAboutPage() {
   const handleSave = async () => {
     setSaving(true);
     try {
-      await adminService.updateSettings({ leaders, teamMembers });
-      toast.success("تم حفظ التغييرات بنجاح ✓");
+      const leadersPayload = leaders.map((l, i) => ({ ...l, order: i }));
+      const teamPayload = teamMembers.map((m, i) => ({ ...m, order: i }));
+      await adminService.updateSettings({ leaders: leadersPayload, teamMembers: teamPayload });
+      toast.success("تم حفظ التغييرات والترتيب بنجاح ✓");
     } catch {
       toast.error("حدث خطأ أثناء الحفظ");
     } finally {
       setSaving(false);
     }
+  };
+
+  const moveLeader = (idx, direction) => {
+    const targetIdx = idx + direction;
+    if (targetIdx < 0 || targetIdx >= leaders.length) return;
+    setLeaders(prev => {
+      const next = [...prev];
+      const temp = next[idx];
+      next[idx] = next[targetIdx];
+      next[targetIdx] = temp;
+      return next.map((item, i) => ({ ...item, order: i }));
+    });
+  };
+
+  const moveMember = (idx, direction) => {
+    const targetIdx = idx + direction;
+    if (targetIdx < 0 || targetIdx >= teamMembers.length) return;
+    setTeamMembers(prev => {
+      const next = [...prev];
+      const temp = next[idx];
+      next[idx] = next[targetIdx];
+      next[targetIdx] = temp;
+      return next.map((item, i) => ({ ...item, order: i }));
+    });
   };
 
   const handleImageUpload = async (file, type, idx) => {
@@ -84,11 +119,11 @@ export default function AdminAboutPage() {
   };
 
   const addLeader = () => setLeaders(prev => [...prev, { ...defaultLeader, order: prev.length }]);
-  const removeLeader = (idx) => setLeaders(prev => prev.filter((_, i) => i !== idx));
+  const removeLeader = (idx) => setLeaders(prev => prev.filter((_, i) => i !== idx).map((l, i) => ({ ...l, order: i })));
   const updateLeader = (idx, field, value) => setLeaders(prev => prev.map((l, i) => i === idx ? { ...l, [field]: value } : l));
 
   const addMember = () => setTeamMembers(prev => [...prev, { ...defaultMember, order: prev.length }]);
-  const removeMember = (idx) => setTeamMembers(prev => prev.filter((_, i) => i !== idx));
+  const removeMember = (idx) => setTeamMembers(prev => prev.filter((_, i) => i !== idx).map((m, i) => ({ ...m, order: i })));
   const updateMember = (idx, field, value) => setTeamMembers(prev => prev.map((m, i) => i === idx ? { ...m, [field]: value } : m));
 
   if (loading) return (
@@ -184,19 +219,58 @@ export default function AdminAboutPage() {
       {activeTab === "leaders" && (
         <div className="space-y-6">
           {leaders.map((leader, idx) => (
-            <div key={idx} className="bg-white rounded-3xl border border-neutral-200 shadow-sm overflow-hidden">
+            <div key={idx} className="bg-white rounded-3xl border border-neutral-200 shadow-sm overflow-hidden transition-all">
               {/* Card Header */}
               <div className="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-[#000e1f] to-[#001a35] text-white">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-[#c9952a] flex items-center justify-center font-black text-[#000e1f]">
+                  <div className="w-9 h-9 rounded-full bg-[#c9952a] flex items-center justify-center font-black text-[#000e1f] shadow-md text-sm">
                     {idx + 1}
                   </div>
-                  <span className="font-bold">{leader.name || `قائد ${idx + 1}`}</span>
-                  {leader.role && <span className="text-[#f0d897] text-xs px-2 py-0.5 rounded-full bg-[#c9952a]/20 border border-[#c9952a]/30">{leader.role}</span>}
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-bold text-base">{leader.name || `قائد ${idx + 1}`}</span>
+                      {leader.role && (
+                        <span className="text-[#f0d897] text-xs px-2.5 py-0.5 rounded-full bg-[#c9952a]/20 border border-[#c9952a]/30 font-medium">
+                          {leader.role}
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-xs text-[#f0d897]/80">الترتيب في العرض بالموقع: #{idx + 1}</span>
+                  </div>
                 </div>
-                <button onClick={() => removeLeader(idx)} className="p-1.5 rounded-lg text-red-400 hover:bg-red-500/20 transition-colors cursor-pointer">
-                  <span className="material-symbols-outlined text-[18px]">delete</span>
-                </button>
+
+                <div className="flex items-center gap-2">
+                  {/* Reorder Buttons */}
+                  <div className="flex items-center bg-white/10 rounded-xl p-1 gap-1 border border-white/10">
+                    <button
+                      type="button"
+                      onClick={() => moveLeader(idx, -1)}
+                      disabled={idx === 0}
+                      title="تحريك لأعلى (تقديم الترتيب)"
+                      className="p-1.5 rounded-lg text-white hover:bg-[#c9952a] hover:text-[#000e1f] disabled:opacity-20 disabled:hover:bg-transparent disabled:hover:text-white transition-all cursor-pointer disabled:cursor-not-allowed flex items-center justify-center"
+                    >
+                      <span className="material-symbols-outlined text-[20px]">arrow_upward</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => moveLeader(idx, 1)}
+                      disabled={idx === leaders.length - 1}
+                      title="تحريك لأسفل (تأخير الترتيب)"
+                      className="p-1.5 rounded-lg text-white hover:bg-[#c9952a] hover:text-[#000e1f] disabled:opacity-20 disabled:hover:bg-transparent disabled:hover:text-white transition-all cursor-pointer disabled:cursor-not-allowed flex items-center justify-center"
+                    >
+                      <span className="material-symbols-outlined text-[20px]">arrow_downward</span>
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => removeLeader(idx)}
+                    title="حذف القائد"
+                    className="p-2 rounded-xl text-red-400 hover:bg-red-500/20 hover:text-red-300 transition-colors cursor-pointer flex items-center justify-center"
+                  >
+                    <span className="material-symbols-outlined text-[20px]">delete</span>
+                  </button>
+                </div>
               </div>
 
               <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -259,10 +333,10 @@ export default function AdminAboutPage() {
 
           <button
             onClick={addLeader}
-            className="w-full py-4 rounded-3xl border-2 border-dashed border-[#c9952a]/50 text-[#c9952a] font-bold text-sm hover:bg-[#c9952a]/5 hover:border-[#c9952a] transition-all flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-4 rounded-3xl border-2 border-dashed border-[#c9952a]/50 text-[#c9952a] font-bold text-sm hover:bg-[#c9952a]/5 hover:border-[#c9952a] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
           >
             <span className="material-symbols-outlined text-[20px]">person_add</span>
-            <span>إضافة قائد جديد</span>
+            <span>إضافة عضو مجلس إدارة / قائد جديد</span>
           </button>
         </div>
       )}
@@ -272,10 +346,43 @@ export default function AdminAboutPage() {
         <div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
             {teamMembers.map((member, idx) => (
-              <div key={idx} className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-4 relative">
-                <button onClick={() => removeMember(idx)} className="absolute top-3 left-3 p-1 rounded-lg text-red-400 hover:bg-red-50 transition-colors cursor-pointer">
-                  <span className="material-symbols-outlined text-[16px]">close</span>
-                </button>
+              <div key={idx} className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-4 relative flex flex-col justify-between">
+                <div className="flex items-center justify-between mb-3 pb-2 border-b border-neutral-100">
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-6 h-6 rounded-full bg-[#c9952a] text-[#000e1f] font-bold text-xs flex items-center justify-center">
+                      {idx + 1}
+                    </span>
+                    <span className="text-xs text-neutral-400">#{idx + 1}</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => moveMember(idx, -1)}
+                      disabled={idx === 0}
+                      title="تحريك لأعلى"
+                      className="p-1 rounded text-neutral-500 hover:text-[#000e1f] hover:bg-neutral-100 disabled:opacity-20 cursor-pointer disabled:cursor-not-allowed flex items-center justify-center"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">arrow_upward</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => moveMember(idx, 1)}
+                      disabled={idx === teamMembers.length - 1}
+                      title="تحريك لأسفل"
+                      className="p-1 rounded text-neutral-500 hover:text-[#000e1f] hover:bg-neutral-100 disabled:opacity-20 cursor-pointer disabled:cursor-not-allowed flex items-center justify-center"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">arrow_downward</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removeMember(idx)}
+                      title="حذف"
+                      className="p-1 rounded text-red-400 hover:bg-red-50 transition-colors cursor-pointer flex items-center justify-center"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">close</span>
+                    </button>
+                  </div>
+                </div>
 
                 {/* Image */}
                 <div

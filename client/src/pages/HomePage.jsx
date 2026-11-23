@@ -501,7 +501,7 @@ export default function HomePage() {
                       {isRTL ? leader.name : (leader.nameEn || leader.name)}
                     </h3>
                     <span className='inline-flex items-center gap-1 text-[11px] font-bold text-white px-3 py-1 self-start'
-                      style={{ backgroundColor: leader.tagColor, borderRadius:'20px' }}>
+                      style={{ backgroundColor: leader.tagColor || '#c9952a', borderRadius:'20px' }}>
                       <span className='material-symbols-outlined text-[12px]'>verified</span>
                       {isRTL ? leader.role : (leader.roleEn || leader.role)}
                     </span>
@@ -554,7 +554,7 @@ export default function HomePage() {
                       {isRTL ? leader.name : (leader.nameEn || leader.name)}
                     </h3>
                     <span className='inline-flex items-center gap-1 text-[10px] font-bold text-white px-2.5 py-0.5 self-start'
-                      style={{ backgroundColor: leader.tagColor, borderRadius:'20px' }}>
+                      style={{ backgroundColor: leader.tagColor || '#c9952a', borderRadius:'20px' }}>
                       {isRTL ? leader.role : (leader.roleEn || leader.role)}
                     </span>
                     <p className='text-[11px] text-neutral-500 leading-relaxed line-clamp-2'>

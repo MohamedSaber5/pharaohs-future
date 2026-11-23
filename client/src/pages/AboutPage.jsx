@@ -318,7 +318,7 @@ export default function AboutPage() {
                     <div>
                       <span
                         className="inline-flex items-center gap-1 text-[11px] font-bold text-white px-3 py-1"
-                        style={{ backgroundColor: leader.tagColor, borderRadius: '20px' }}
+                        style={{ backgroundColor: leader.tagColor || '#c9952a', borderRadius: '20px' }}
                       >
                         <span className="material-symbols-outlined text-[12px]">verified</span>
                         {isRTL ? leader.role : (leader.roleEn || leader.role)}
@@ -616,7 +616,7 @@ export default function AboutPage() {
               <div className={`absolute bottom-4 ${isRTL ? 'right-4' : 'left-4'} z-10`}>
                 <span
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-white text-xs font-bold backdrop-blur-sm border border-white/20 shadow-lg"
-                  style={{ backgroundColor: `${activeLeader.tagColor}dd` }}
+                  style={{ backgroundColor: `${activeLeader.tagColor || '#c9952a'}dd` }}
                 >
                   <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
                   <span>{isRTL ? activeLeader.role : (activeLeader.roleEn || activeLeader.role)}</span>
