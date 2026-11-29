@@ -4,6 +4,7 @@ import { useAuth } from '@context/AuthContext.jsx';
 import { useLanguage } from '@context/LanguageContext.jsx';
 import unitService from '@services/unit.service.js';
 import reservationService from '@services/reservation.service.js';
+import RegisterInterestModal from '@components/common/RegisterInterestModal.jsx';
 import { getImageUrl } from '@utils/imageHelper.js';
 import toast from 'react-hot-toast';
 
@@ -27,9 +28,6 @@ export default function UnitDetailPage() {
   const [loading, setLoading] = useState(true);
   const [activeImg, setActiveImg] = useState(0);
   const [showBook, setShowBook] = useState(false);
-  const [booking, setBooking] = useState(false);
-  const [booked, setBooked] = useState(null);
-  const [notes, setNotes] = useState('');
   const [myRes, setMyRes] = useState(null);
 
   useEffect(() => {
@@ -59,27 +57,6 @@ export default function UnitDetailPage() {
       }
     })();
   }, [id, isAuthenticated]);
-
-  const handleBook = async () => {
-    if (!isAuthenticated) {
-      navigate('/auth');
-      return;
-    }
-    setBooking(true);
-    try {
-      const res = await reservationService.create({ unitId: id, notes });
-      const r = res?.data ?? res;
-      setBooked(r);
-      setMyRes(r);
-      setUnit((prev) => (prev ? { ...prev, status: 'محجوز' } : prev));
-      toast.success('تم تسجيل طلب الحجز بنجاح!');
-    } catch (err) {
-      const msg = err?.response?.data?.message || err?.message || 'حدث خطأ أثناء الحجز';
-      toast.error(msg);
-    } finally {
-      setBooking(false);
-    }
-  };
 
   if (loading)
     return (
@@ -191,8 +168,6 @@ export default function UnitDetailPage() {
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
               {[
                 { icon: 'straighten', label: 'المساحة', val: `${unit.area} م²` },
-                { icon: 'layers', label: 'الدور', val: unit.floor === 0 ? 'الأرضي' : `الدور ${unit.floor}` },
-                { icon: 'apartment', label: 'المبنى', val: unit.building || '—' },
                 { icon: 'king_bed', label: 'غرف النوم', val: unit.rooms ? `${unit.rooms} غرف` : '—' },
                 { icon: 'bathroom', label: 'الحمامات', val: `${unit.bathrooms || 1} حمام` },
                 { icon: 'local_parking', label: 'موقف سيارات', val: unit.parking ? `${unit.parking} موقف` : 'بدون' },
@@ -317,41 +292,37 @@ export default function UnitDetailPage() {
               )}
             </div>
 
-            {/* Book Button */}
+            {/* Interest Registration Button */}
             {myRes ? (
               <div className="flex flex-col gap-2">
                 <div className="flex items-center gap-2 p-3 rounded-xl" style={{ background: '#f0fdf4', border: '1px solid #bbf7d0' }}>
                   <span className="material-symbols-outlined text-green-600 text-[20px]">check_circle</span>
-                  <p className="text-[13px] font-semibold text-green-800">لديك حجز نشط بالفعل على هذه الوحدة</p>
+                  <p className="text-[13px] font-semibold text-green-800">تم تسجيل اهتمامك بهذه الوحدة وسيتواصل معك فريق المبيعات قريباً</p>
                 </div>
+                <button
+                  onClick={() => setShowBook(true)}
+                  className="w-full h-11 rounded-2xl font-semibold text-[#000e1f] text-[14px] border border-neutral-200 hover:bg-neutral-50 transition-all cursor-pointer"
+                >
+                  تسجيل طلب اهتمام جديد
+                </button>
               </div>
-            ) : isAvailable ? (
+            ) : (
               <button
                 onClick={() => setShowBook(true)}
                 className="w-full h-12 rounded-2xl font-bold text-white text-[15px] hover:opacity-90 active:scale-[0.98] transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
                 style={{ background: '#000e1f' }}
               >
-                <span className="material-symbols-outlined text-[20px]">bookmark_add</span>
-                احجز هذه الوحدة الآن
-              </button>
-            ) : (
-              <button
-                disabled
-                className="w-full h-12 rounded-2xl font-bold text-white text-[15px] opacity-50 flex items-center justify-center gap-2"
-                style={{ background: '#6b7280' }}
-              >
-                <span className="material-symbols-outlined text-[20px]">do_not_disturb</span>
-                غير متاحة للحجز حالياً
+                <span className="material-symbols-outlined text-[20px]">edit_note</span>
+                سجّل اهتمامك الآن
               </button>
             )}
 
-            {/* Policy reminder */}
+            {/* Info reminder */}
             <div className="mt-4 p-3 rounded-xl" style={{ background: '#fffbeb', border: '1px solid #fde68a' }}>
               <div className="flex items-start gap-2">
                 <span className="material-symbols-outlined text-amber-600 text-[16px] mt-0.5">info</span>
                 <p className="text-[11px] text-amber-800 leading-relaxed">
-                  يسمح بحجز 3 وحدات كحد أقصى لكل عميل في وقت واحد.
-                  تنتهي صلاحية الحجز تلقائياً إذا لم تستكمل إجراءات التعاقد خلال 7 أيام عمل.
+                  بمجرد تسجيل اهتمامك، سيتواصل معك أحد مسؤولي المبيعات قريباً لمساعدتك في اختيار الوحدة الأنسب لك.
                 </p>
               </div>
             </div>
@@ -359,135 +330,12 @@ export default function UnitDetailPage() {
         </div>
       </div>
 
-      {/* Booking Modal */}
-      {showBook && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          style={{ background: 'rgba(0,14,31,0.7)' }}
-          onClick={(e) => e.target === e.currentTarget && !booking && setShowBook(false)}
-        >
-          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md p-7">
-            {booked ? (
-              <div className="flex flex-col items-center text-center gap-4">
-                <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center">
-                  <span className="material-symbols-outlined text-[36px] text-green-600">check_circle</span>
-                </div>
-                <h3 className="text-[22px] font-bold text-neutral-900">تم الحجز بنجاح!</h3>
-                <p className="text-[14px] text-neutral-500">
-                  تم إرسال طلب الحجز وسيقوم موظف المبيعات المختص بالتواصل معك مباشرة لاستكمال الإجراءات.
-                </p>
-                <div className="w-full p-4 rounded-2xl text-right" style={{ background: '#f0f7ff' }}>
-                  <p className="text-[12px] text-neutral-500 mb-1">حالة الحجز الحالية</p>
-                  <p className="text-[16px] font-bold text-neutral-900">{booked.status || 'طلب حجز'}</p>
-                </div>
-                <button
-                  onClick={() => {
-                    setShowBook(false);
-                    setBooked(null);
-                  }}
-                  className="w-full h-11 rounded-xl bg-neutral-100 text-neutral-700 font-bold hover:bg-neutral-200 transition-all cursor-pointer"
-                >
-                  إغلاق
-                </button>
-              </div>
-            ) : (
-              <>
-                <div className="flex items-center justify-between mb-6">
-                  <h3 className="text-[20px] font-bold text-neutral-900">تأكيد حجز الوحدة</h3>
-                  <button
-                    onClick={() => setShowBook(false)}
-                    className="w-9 h-9 rounded-xl bg-neutral-100 flex items-center justify-center hover:bg-neutral-200 transition-all cursor-pointer"
-                  >
-                    <span className="material-symbols-outlined text-[20px]">close</span>
-                  </button>
-                </div>
-
-                {/* Unit Summary */}
-                <div className="p-4 rounded-2xl mb-5" style={{ background: '#f8f9fa' }}>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[13px] text-neutral-500">الوحدة</span>
-                    <span className="text-[14px] font-bold text-neutral-900">
-                      {unit.type} — {unit.area} م²
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[13px] text-neutral-500">المشروع</span>
-                    <span className="text-[14px] font-semibold text-neutral-700">{unit.project?.name}</span>
-                  </div>
-                  {unit.building && (
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-[13px] text-neutral-500">المبنى / الدور</span>
-                      <span className="text-[14px] font-semibold text-neutral-700">
-                        {unit.building} — الدور {unit.floor ?? 1}
-                      </span>
-                    </div>
-                  )}
-                  <div className="flex items-center justify-between pt-2 border-t border-neutral-200">
-                    <span className="text-[13px] text-neutral-500">السعر الإجمالي</span>
-                    <span className="text-[16px] font-bold text-neutral-900">
-                      {Number(unit.price).toLocaleString()} ج.م.
-                    </span>
-                  </div>
-                </div>
-
-                {/* Payment Terms Summary */}
-                <div className="grid grid-cols-3 gap-2 mb-5 text-center">
-                  <div className="p-3 rounded-2xl" style={{ background: '#f0f7ff' }}>
-                    <p className="text-[16px] font-bold text-neutral-900">{downAmt.toLocaleString()}</p>
-                    <p className="text-[10px] text-neutral-500">المقدم ج.م.</p>
-                  </div>
-                  <div className="p-3 rounded-2xl" style={{ background: '#f0f7ff' }}>
-                    <p className="text-[16px] font-bold text-neutral-900">
-                      {monthlyAmt > 0 ? monthlyAmt.toLocaleString() : 'كاش'}
-                    </p>
-                    <p className="text-[10px] text-neutral-500">شهرياً ج.م.</p>
-                  </div>
-                  <div className="p-3 rounded-2xl" style={{ background: '#f0f7ff' }}>
-                    <p className="text-[16px] font-bold text-neutral-900">{unit.installmentYears || 0}</p>
-                    <p className="text-[10px] text-neutral-500">سنوات تقسيط</p>
-                  </div>
-                </div>
-
-                {/* Notes */}
-                <div className="flex flex-col gap-1.5 mb-5">
-                  <label className="text-[13px] font-semibold text-neutral-700">ملاحظات إضافية (اختياري)</label>
-                  <textarea
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    rows={3}
-                    placeholder="أي تفاصيل أو استفسارات ترغب في توجيهها لموظف المبيعات..."
-                    className="px-3 py-2.5 rounded-xl border border-neutral-200 text-[13px] outline-none bg-neutral-50 resize-none focus:border-[#775a1a] transition-all"
-                  />
-                </div>
-
-                <div className="flex gap-3">
-                  <button
-                    onClick={() => setShowBook(false)}
-                    className="flex-1 h-11 rounded-xl bg-neutral-100 text-neutral-600 font-semibold hover:bg-neutral-200 transition-all cursor-pointer"
-                  >
-                    إلغاء
-                  </button>
-                  <button
-                    onClick={handleBook}
-                    disabled={booking}
-                    className="flex-1 h-11 rounded-xl text-white font-bold disabled:opacity-60 flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.98] transition-all shadow-md cursor-pointer"
-                    style={{ background: '#000e1f' }}
-                  >
-                    {booking ? (
-                      <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    ) : (
-                      <>
-                        <span className="material-symbols-outlined text-[18px]">bookmark_add</span>
-                        تأكيد الحجز
-                      </>
-                    )}
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      )}
+      <RegisterInterestModal
+        isOpen={showBook}
+        onClose={() => setShowBook(false)}
+        unit={unit}
+        onSuccess={(r) => setMyRes(r)}
+      />
     </div>
   );
 }

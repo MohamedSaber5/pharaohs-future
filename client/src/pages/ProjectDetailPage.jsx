@@ -3,6 +3,7 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import { useLanguage } from '@context/LanguageContext.jsx';
 import projectService from '@services/project.service.js';
 import unitService from '@services/unit.service.js';
+import RegisterInterestModal from '@components/common/RegisterInterestModal.jsx';
 import { getImageUrl } from '@utils/imageHelper.js';
 
 const STATUS_COLORS = {
@@ -21,6 +22,8 @@ export default function ProjectDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [activeImg, setActiveImg] = useState(0);
+  const [showInterest, setShowInterest] = useState(false);
+  const [selectedUnitType, setSelectedUnitType] = useState('شقة');
 
   useEffect(() => {
     const load = async () => {
@@ -212,63 +215,94 @@ export default function ProjectDetailPage() {
             </div>
           )}
 
-          {/* Real Units Section */}
+          {/* Unit Types Available in Project (no individual units shown) */}
           <div id="units-section" className="bg-white rounded-2xl border border-neutral-100 shadow-sm overflow-hidden">
             <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-100">
-              <h2 className="text-[18px] font-bold text-neutral-900">الوحدات التابعة للمشروع</h2>
-              <span className="px-3 py-1 rounded-full bg-green-100 text-green-800 text-[13px] font-bold">
-                {availableUnits.length} متاحة
+              <h2 className="text-[18px] font-bold text-neutral-900">أنواع الوحدات بالمشروع</h2>
+              <span className="px-3 py-1 rounded-full bg-[#c9952a]/15 text-[#775a1a] text-[13px] font-bold">
+                اختر النوع وسجّل اهتمامك
               </span>
             </div>
-            {units.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-14 text-center">
-                <span className="material-symbols-outlined text-[48px] text-neutral-300 mb-3">holiday_village</span>
-                <p className="text-[16px] font-bold text-neutral-600 mb-1">لا توجد وحدات مسجلة بعد</p>
-                <p className="text-[13px] text-neutral-400">يمكن لإدارة المبيعات إضافة الوحدات من لوحة التحكم</p>
-              </div>
-            ) : (
-              <div className="p-4 flex flex-col gap-3">
-                {units.map((u) => (
-                  <Link
-                    to={'/properties/' + u._id}
-                    key={u._id}
-                    className="flex items-center gap-4 p-4 rounded-xl border border-neutral-100 hover:border-amber-300 hover:shadow-md transition-all group"
-                  >
-                    <div
-                      className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
-                      style={{ background: 'rgba(119,90,26,0.1)' }}
+            {(() => {
+              const groupedTypes = Object.values(
+                units.reduce((acc, u) => {
+                  const key = u.type || "شقة";
+                  if (!acc[key]) {
+                    acc[key] = {
+                      type: key,
+                      minArea: u.area,
+                      maxArea: u.area,
+                      minPrice: u.price,
+                    };
+                  } else {
+                    if (u.area < acc[key].minArea) acc[key].minArea = u.area;
+                    if (u.area > acc[key].maxArea) acc[key].maxArea = u.area;
+                    if (u.price < acc[key].minPrice) acc[key].minPrice = u.price;
+                  }
+                  return acc;
+                }, {})
+              );
+
+              if (groupedTypes.length === 0) {
+                return (
+                  <div className="flex flex-col items-center justify-center py-12 text-center px-4">
+                    <span className="material-symbols-outlined text-[48px] text-neutral-300 mb-3">holiday_village</span>
+                    <p className="text-[16px] font-bold text-neutral-700 mb-2">سجّل اهتمامك في هذا المشروع</p>
+                    <p className="text-[13px] text-neutral-500 mb-4">اختر نوع الوحدة المطلوبة وسيتواصل معك فريق المبيعات بكافة التفاصيل.</p>
+                    <button
+                      onClick={() => {
+                        setSelectedUnitType("شقة");
+                        setShowInterest(true);
+                      }}
+                      className="px-6 py-2.5 rounded-xl font-bold text-white text-[14px] cursor-pointer"
+                      style={{ background: "#000e1f" }}
                     >
-                      <span className="material-symbols-outlined text-[22px]" style={{ color: '#775a1a' }}>
-                        holiday_village
-                      </span>
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[14px] font-bold text-neutral-800">
-                        {u.type} — {u.area} م²
-                      </p>
-                      <p className="text-[12px] text-neutral-500">
-                        الدور {u.floor ?? 1} | {u.rooms ? `${u.rooms} غرف` : '—'} | {u.finishing || 'تشطيب كامل'}
-                      </p>
-                    </div>
-                    <div className="flex flex-col items-end gap-1">
-                      <p className="text-[15px] font-bold text-neutral-900">
-                        {Number(u.price).toLocaleString()} <span className="text-[12px] font-normal text-neutral-400">ج.م.</span>
-                      </p>
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                          STATUS_COLORS[u.status] || "bg-neutral-100 text-neutral-600"
-                        }`}
+                      سجّل اهتمامك الآن
+                    </button>
+                  </div>
+                );
+              }
+
+              return (
+                <div className="p-4 flex flex-col gap-3">
+                  {groupedTypes.map((g) => (
+                    <button
+                      key={g.type}
+                      type="button"
+                      onClick={() => {
+                        setSelectedUnitType(g.type);
+                        setShowInterest(true);
+                      }}
+                      className="w-full text-right flex items-center gap-4 p-4 rounded-xl border border-neutral-100 hover:border-amber-300 hover:shadow-md transition-all group cursor-pointer"
+                    >
+                      <div
+                        className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
+                        style={{ background: 'rgba(119,90,26,0.1)' }}
                       >
-                        {u.status}
+                        <span className="material-symbols-outlined text-[22px]" style={{ color: '#775a1a' }}>
+                          holiday_village
+                        </span>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[15px] font-bold text-neutral-800">{g.type}</p>
+                        <p className="text-[12px] text-neutral-500">
+                          المساحات: {g.minArea === g.maxArea ? `${g.minArea} م²` : `من ${g.minArea} إلى ${g.maxArea} م²`}
+                        </p>
+                      </div>
+                      <div className="flex flex-col items-end gap-1">
+                        <p className="text-[11px] text-neutral-400">تبدأ من</p>
+                        <p className="text-[15px] font-bold text-neutral-900">
+                          {Number(g.minPrice).toLocaleString()} <span className="text-[12px] font-normal text-neutral-400">ج.م.</span>
+                        </p>
+                      </div>
+                      <span className="px-3 py-1.5 rounded-xl bg-[#000e1f] text-white text-[12px] font-bold">
+                        سجّل اهتمامك
                       </span>
-                    </div>
-                    <span className="material-symbols-outlined text-neutral-300 group-hover:text-amber-600 transition-colors">
-                      arrow_left_alt
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            )}
+                    </button>
+                  ))}
+                </div>
+              );
+            })()}
           </div>
         </div>
 
@@ -290,15 +324,15 @@ export default function ProjectDetailPage() {
               style={{ background: '#000e1f' }}
             >
               <span className="material-symbols-outlined text-[20px]">holiday_village</span>
-              استعراض الوحدات
+              استعراض أنواع الوحدات
             </button>
-            <Link
-              to="/contact"
-              className="mt-3 w-full h-11 flex items-center justify-center gap-2 rounded-xl font-semibold text-neutral-700 text-[14px] hover:bg-neutral-100 transition-all border border-neutral-200"
+            <button
+              onClick={() => setShowInterest(true)}
+              className="mt-3 w-full h-11 flex items-center justify-center gap-2 rounded-xl font-bold text-[#000e1f] text-[14px] hover:opacity-90 transition-all border border-[#c9952a] bg-[#c9952a]/15 cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[18px]">call</span>
-              تواصل معنا للحجز
-            </Link>
+              <span className="material-symbols-outlined text-[18px] text-[#775a1a]">edit_note</span>
+              سجّل اهتمامك الآن
+            </button>
           </div>
 
           {/* Info card */}
@@ -324,6 +358,13 @@ export default function ProjectDetailPage() {
           </div>
         </div>
       </div>
+
+      <RegisterInterestModal
+        isOpen={showInterest}
+        onClose={() => setShowInterest(false)}
+        project={project}
+        initialUnitType={selectedUnitType}
+      />
     </div>
   );
 }

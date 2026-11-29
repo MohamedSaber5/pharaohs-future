@@ -1,4 +1,4 @@
-﻿import mongoose from "mongoose";
+import mongoose from "mongoose";
 
 // Real estate reservation stages
 // طلب حجز → قيد المراجعة → محجوز → جاهز للتعاقد → مكتمل / ملغي / منتهي الصلاحية
@@ -9,17 +9,23 @@ const reservationSchema = new mongoose.Schema(
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      required: true,
+      required: false,
+      default: null,
     },
     unit: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Unit",
-      required: true,
+      required: false,
+      default: null,
     },
     project: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Project",
       required: true,
+    },
+    unitType: {
+      type: String,
+      default: "",
     },
     agent: {
       type: mongoose.Schema.Types.ObjectId,
@@ -31,9 +37,10 @@ const reservationSchema = new mongoose.Schema(
       enum: STATUSES,
       default: "طلب حجز",
     },
-    // If agent booked on behalf of user
+    // Client contact info (used for guest interest registrations or agent-booked)
     bookedByAgent: { type: Boolean, default: false },
-    clientPhone:   { type: String, default: "" }, // for agent-booked reservations
+    clientName:    { type: String, default: "" },
+    clientPhone:   { type: String, default: "" },
 
     notes:      { type: String, default: "" },
     agentNotes: { type: String, default: "" },
@@ -56,17 +63,6 @@ const reservationSchema = new mongoose.Schema(
     timestamps: true,
     toJSON: { virtuals: true },
     toObject: { virtuals: true },
-  }
-);
-
-// Prevent double active reservations on same unit
-reservationSchema.index(
-  { unit: 1 },
-  {
-    unique: true,
-    partialFilterExpression: {
-      status: { $in: ["طلب حجز", "قيد المراجعة", "محجوز", "جاهز للتعاقد"] }
-    }
   }
 );
 

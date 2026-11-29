@@ -3,7 +3,7 @@ import toast from 'react-hot-toast';
 import { useLanguage } from '@context/LanguageContext.jsx';
 import logoSrc from '@assets/images/really-logo.png';
 import { PyramidIcon, PharaohPatternBackground } from '@components/ui/PharaohIcons.jsx';
-import adminService from '@services/admin.service.js';
+import apiClient from '@services/apiClient.js';
 
 export default function ContactPage() {
   const { t, isRTL, dir } = useLanguage();
@@ -23,8 +23,8 @@ export default function ContactPage() {
   });
 
   useEffect(() => {
-    adminService
-      .getSettings()
+    apiClient
+      .get('/settings')
       .then((res) => {
         const d = res?.data ?? res;
         if (d) {

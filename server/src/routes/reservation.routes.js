@@ -1,57 +1,39 @@
 import { Router } from "express";
-import { protect, restrictTo } from "../middlewares/auth.middleware.js";
+import { body } from "express-validator";
+import { protect, optionalProtect } from "../middlewares/auth.middleware.js";
+import validate from "../middlewares/validate.js";
 import {
   createReservation,
-  agentBookForClient,
   getMyReservations,
-  getAssignedReservations,
-  updateReservationStatus,
-  cancelReservation,
-  getAllReservations,
-  getReservationStats,
-  getAssignmentLogs,
 } from "../controllers/reservation.controller.js";
 
-import { body } from "express-validator";
-import validate from "../middlewares/validate.js";
-
 const router = Router();
-router.use(protect);
 
 const createReservationValidation = [
   body("unitId")
-    .notEmpty().withMessage("معرف الوحدة مطلوب")
+    .optional({ nullable: true, checkFalsy: true })
     .isMongoId().withMessage("معرف الوحدة غير صحيح"),
-];
-
-const agentBookValidation = [
-  body("unitId")
-    .notEmpty().withMessage("معرف الوحدة مطلوب")
-    .isMongoId().withMessage("معرف الوحدة غير صحيح"),
+  body("projectId")
+    .optional({ nullable: true, checkFalsy: true })
+    .isMongoId().withMessage("معرف المشروع غير صحيح"),
+  body("unitType")
+    .optional({ nullable: true, checkFalsy: true })
+    .trim()
+    .isLength({ max: 60 }).withMessage("نوع الوحدة غير صحيح"),
   body("clientName")
+    .optional({ nullable: true, checkFalsy: true })
     .trim()
-    .notEmpty().withMessage("اسم العميل مطلوب")
-    .isLength({ min: 2, max: 50 }).withMessage("اسم العميل يجب أن يكون بين حرفين و 50 حرفاً"),
+    .isLength({ min: 2, max: 80 }).withMessage("الاسم يجب أن يكون بين حرفين و 80 حرفاً"),
   body("clientPhone")
+    .optional({ nullable: true, checkFalsy: true })
     .trim()
-    .notEmpty().withMessage("رقم هاتف العميل مطلوب")
-    .matches(/^(010|011|012|015)\d{8}$/)
-    .withMessage("رقم هاتف العميل يجب أن يتكون من 11 رقماً ويبدأ بـ (010 أو 011 أو 012 أو 015)"),
+    .isLength({ min: 8, max: 20 }).withMessage("رقم الهاتف غير صحيح"),
 ];
 
-// User
-router.post("/", createReservationValidation, validate, createReservation);
-router.get("/my", getMyReservations);
+// Public / Authenticated client interest registration
+router.post("/", optionalProtect, createReservationValidation, validate, createReservation);
 
-// Employee & Admin
-router.post("/agent-book", restrictTo("employee", "admin"), agentBookValidation, validate, agentBookForClient);
-router.get("/assigned", restrictTo("employee", "admin"), getAssignedReservations);
-router.patch("/:id/status", restrictTo("admin", "employee"), updateReservationStatus);
-router.post("/:id/cancel", restrictTo("admin", "employee"), cancelReservation);
-
-// Admin
-router.get("/stats", restrictTo("admin"), getReservationStats);
-router.get("/assignment-logs", restrictTo("admin"), getAssignmentLogs);
-router.get("/", restrictTo("admin", "employee"), getAllReservations);
+// Authenticated client's own registered interests
+router.get("/my", protect, getMyReservations);
 
 export default router;

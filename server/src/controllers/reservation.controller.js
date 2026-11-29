@@ -1,5 +1,6 @@
 import Reservation, { RESERVATION_STATUSES } from "../models/Reservation.model.js";
 import Unit from "../models/Unit.model.js";
+import Project from "../models/Project.model.js";
 import User from "../models/User.model.js";
 import AssignmentLog from "../models/AssignmentLog.model.js";
 import Notification from "../models/Notification.model.js";
@@ -43,61 +44,61 @@ const notifyUser = async (userId, title, message, type = "reservation_status", r
   }
 };
 
-// POST /reservations (user books a unit)
+// POST /reservations (client or guest registers interest in a unit type / project)
 export const createReservation = catchAsync(async (req, res, next) => {
-  const { unitId, notes } = req.body;
+  const { unitId, projectId, unitType, clientName, clientPhone, notes } = req.body;
 
-  const unit = await Unit.findById(unitId).populate("project", "name");
-  if (!unit || !unit.isActive) return next(new AppError("الوحدة غير موجودة", 404));
-  if (unit.status !== "متاح")
-    return next(new AppError("هذه الوحدة غير متاحة للحجز حالياً", 400));
+  const isSignedIn = Boolean(req.user);
+  const resolvedName = isSignedIn ? (req.user.name || clientName || "") : (clientName || "").trim();
+  const resolvedPhone = isSignedIn ? (req.user.phone || clientPhone || "") : (clientPhone || "").trim();
 
-  // Limit: max 3 active reservations per client
-  const activeCount = await Reservation.countDocuments({
-    user: req.user._id,
-    status: { $in: ACTIVE },
-  });
-  if (activeCount >= 3)
-    return next(new AppError("لا يمكنك حجز أكثر من 3 وحدات نشطة في نفس الوقت", 400));
-
-  // Check no active reservation for same unit
-  const existing = await Reservation.findOne({ unit: unitId, status: { $in: ACTIVE } });
-  if (existing) return next(new AppError("هذه الوحدة محجوزة بالفعل", 400));
-
-  // Atomically lock unit status to prevent race conditions
-  const lockedUnit = await Unit.findOneAndUpdate(
-    { _id: unitId, status: "متاح", isActive: true },
-    { status: "محجوز" },
-    { new: true }
-  ).populate("project", "name");
-
-  if (!lockedUnit) {
-    return next(new AppError("هذه الوحدة غير متاحة للحجز حالياً أو تم حجزها للتو", 400));
+  if (!isSignedIn && (!resolvedName || !resolvedPhone)) {
+    return next(new AppError("يرجى إدخال الاسم ورقم الهاتف لتسجيل اهتمامك", 400));
   }
 
-  // Assign agent (round-robin)
+  let resolvedProjectId = projectId || null;
+  let resolvedProjectName = "";
+  let resolvedUnitType = unitType || "";
+  let resolvedUnitId = null;
+
+  if (unitId) {
+    const unit = await Unit.findById(unitId).populate("project", "name");
+    if (!unit || !unit.isActive) return next(new AppError("الوحدة غير موجودة", 404));
+    resolvedUnitId = unit._id;
+    resolvedProjectId = unit.project?._id || unit.project;
+    resolvedProjectName = unit.project?.name || "";
+    if (!resolvedUnitType) resolvedUnitType = unit.type || "";
+  } else if (resolvedProjectId) {
+    const project = await Project.findById(resolvedProjectId).select("name isActive");
+    if (!project || !project.isActive) return next(new AppError("المشروع غير موجود", 404));
+    resolvedProjectName = project.name || "";
+  } else {
+    return next(new AppError("يرجى تحديد المشروع أو الوحدة", 400));
+  }
+
+  // Assign agent (round-robin) if available
   const agent = await assignAgent();
 
-  let reservation;
-  try {
-    reservation = await Reservation.create({
-      user: req.user._id,
-      unit: unitId,
-      project: lockedUnit.project?._id || lockedUnit.project,
-      agent: agent?._id ?? null,
-      notes: notes ?? "",
-      statusHistory: [
-        { status: "طلب حجز", changedBy: req.user._id, note: "تم إنشاء طلب الحجز" },
-      ],
-    });
-  } catch (err) {
-    // Rollback unit status if reservation fails
-    await Unit.findByIdAndUpdate(unitId, { status: "متاح" });
-    throw err;
-  }
+  const reservation = await Reservation.create({
+    user: req.user?._id ?? null,
+    unit: resolvedUnitId,
+    project: resolvedProjectId,
+    unitType: resolvedUnitType,
+    clientName: resolvedName,
+    clientPhone: resolvedPhone,
+    agent: agent?._id ?? null,
+    notes: notes ?? "",
+    statusHistory: [
+      {
+        status: "طلب حجز",
+        changedBy: req.user?._id ?? null,
+        note: "تم تسجيل طلب اهتمام",
+      },
+    ],
+  });
 
   // Log assignment
-  if (agent) {
+  if (agent && req.user?._id) {
     await AssignmentLog.create({
       user: req.user._id,
       agent: agent._id,
@@ -105,32 +106,34 @@ export const createReservation = catchAsync(async (req, res, next) => {
       note: "تعيين تلقائي حسب نظام التناوب",
     });
 
-    // Notify agent
     await notifyUser(
       agent._id,
-      "حجز جديد تم تعيينه لك",
-      `تم تعيين حجز جديد للعميل ${req.user.name} للوحدة في مشروع ${lockedUnit.project?.name || ""}.`,
+      "طلب اهتمام جديد تم تعيينه لك",
+      `تم تسجيل اهتمام جديد من العميل ${resolvedName} (${resolvedUnitType || "وحدة"}) في مشروع ${resolvedProjectName}.`,
       "assignment",
       reservation._id
     );
   }
 
-  // Notify client
-  await notifyUser(
-    req.user._id,
-    "تم استلام طلب حجزك",
-    `تم استلام طلب حجزك بنجاح وسيتواصل معك مستشار المبيعات قريباً. صلاحية الحجز 7 أيام.`,
-    "reservation_status",
-    reservation._id
-  );
+  // Notify signed-in client
+  if (req.user?._id) {
+    await notifyUser(
+      req.user._id,
+      "تم تسجيل اهتمامك بنجاح",
+      `تم استلام طلب اهتمامك بنجاح وسيتواصل معك أحد مسؤولي المبيعات قريباً.`,
+      "reservation_status",
+      reservation._id
+    );
+  }
 
   const populated = await reservation.populate([
     { path: "user", select: "name email phone" },
+    { path: "project", select: "name location images" },
     { path: "unit", populate: { path: "project", select: "name location images" } },
     { path: "agent", select: "name phone whatsapp" },
   ]);
 
-  sendSuccess(res, 201, "تم إرسال طلب الحجز بنجاح", populated);
+  sendSuccess(res, 201, "تم تسجيل اهتمامك بنجاح! سيتواصل معك فريق المبيعات قريباً.", populated);
 });
 
 // POST /reservations/agent-book (employee books for client)

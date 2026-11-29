@@ -17,14 +17,12 @@ export default function Navbar() {
   const navItems = [
     { to: "/", label: t("nav.home", "الرئيسية"), exact: true },
     { to: "/projects", label: t("nav.projects", "المشاريع"), exact: false },
-    { to: "/properties", label: t("nav.properties", "الوحدات المتاحة"), exact: false },
+    { to: "/properties", label: isRTL ? "أنواع الوحدات" : "Unit Types", exact: false },
     { to: "/about", label: t("nav.about", "عن الشركة"), exact: false },
     { to: "/contact", label: t("nav.contact", "تواصل معنا"), exact: false },
   ];
 
   const roleBadges = {
-    admin: { label: t("roles.admin", "مسؤول النظام"), color: "bg-red-500/20 text-red-300 border-red-500/30" },
-    employee: { label: t("roles.employee", "مستشار مبيعات"), color: "bg-amber-500/20 text-amber-300 border-amber-500/30" },
     user: { label: t("roles.user", "عميل متميز"), color: "bg-blue-500/20 text-blue-300 border-blue-500/30" },
   };
 
@@ -184,45 +182,13 @@ export default function Navbar() {
                           </button>
                         )}
 
-                        {user.role === "employee" && (
-                          <button
-                            type="button"
-                            onClick={() => handleNavClick("/employee")}
-                            className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-colors text-right cursor-pointer"
-                          >
-                            <span className="material-symbols-outlined text-[18px] text-[#c9952a]">support_agent</span>
-                            <span>{t("nav.employeeDashboard", "لوحة مبيعات الموظف")}</span>
-                          </button>
-                        )}
-
-                        {user.role === "admin" && (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => handleNavClick("/admin/dashboard")}
-                              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[#c9952a] hover:bg-[#c9952a]/10 transition-colors font-bold text-right cursor-pointer"
-                            >
-                              <span className="material-symbols-outlined text-[18px]">admin_panel_settings</span>
-                              <span>{t("nav.adminDashboard", "لوحة تحكم الإدارة")}</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleNavClick("/admin/projects")}
-                              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-white/70 hover:text-white hover:bg-white/10 transition-colors text-right cursor-pointer"
-                            >
-                              <span className="material-symbols-outlined text-[18px]">apartment</span>
-                              <span>{t("nav.manageProjects", "إدارة المشاريع")}</span>
-                            </button>
-                          </>
-                        )}
-
                         <button
                           type="button"
                           onClick={() => handleNavClick("/properties")}
                           className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-white/70 hover:text-white hover:bg-white/10 transition-colors text-right cursor-pointer"
                         >
                           <span className="material-symbols-outlined text-[18px]">holiday_village</span>
-                          <span>{t("nav.browseUnits", "تصفح الوحدات المتاحة")}</span>
+                          <span>{isRTL ? "تصفح أنواع الوحدات" : "Browse Unit Types"}</span>
                         </button>
                       </div>
 
@@ -314,7 +280,7 @@ export default function Navbar() {
             )}
           </NavLink>
 
-          {/* Tab 3: HERO CENTER ACTION: الوحدات المتاحة */}
+          {/* Tab 3: HERO CENTER ACTION: أنواع الوحدات */}
           <NavLink
             to="/properties"
             className="flex flex-col items-center justify-center flex-1 relative -top-3.5 group cursor-pointer"
@@ -335,7 +301,7 @@ export default function Navbar() {
                   <span className="material-symbols-outlined text-[26px] font-bold">domain</span>
                 </div>
                 <span className={`text-[10px] font-bold mt-1 tracking-tight ${isActive ? "text-[#f0d897]" : "text-white/70"}`}>
-                  {t("nav.units", "الوحدات")}
+                  {isRTL ? "أنواع الوحدات" : "Unit Types"}
                 </span>
               </>
             )}
@@ -381,11 +347,7 @@ export default function Navbar() {
                 </div>
               </div>
               <span className="text-[10px] mt-0.5 tracking-tight truncate max-w-[55px]">
-                {user.role === "admin"
-                  ? t("nav.admin", "الإدارة")
-                  : user.role === "employee"
-                  ? t("nav.sales", "المبيعات")
-                  : t("nav.myAccount", "حسابي")}
+                {t("nav.myAccount", "حسابي")}
               </span>
               {profileOpen && (
                 <span className="w-1.5 h-1.5 rounded-full bg-[#c9952a] mt-0.5 shadow-[0_0_8px_#c9952a]" />
@@ -482,45 +444,13 @@ export default function Navbar() {
                 </button>
               )}
 
-              {user.role === "employee" && (
-                <button
-                  type="button"
-                  onClick={() => handleNavClick("/employee")}
-                  className="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl bg-[#c9952a]/15 text-[#f0d897] font-bold transition-colors text-right cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-[20px] text-[#c9952a]">support_agent</span>
-                  <span>{t("nav.employeeDashboard", "لوحة مبيعات الموظف")}</span>
-                </button>
-              )}
-
-              {user.role === "admin" && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => handleNavClick("/admin/dashboard")}
-                    className="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl bg-[#c9952a] text-[#000e1f] font-black transition-colors text-right shadow-md cursor-pointer"
-                  >
-                    <span className="material-symbols-outlined text-[20px]">admin_panel_settings</span>
-                    <span>{t("nav.adminDashboard", "لوحة تحكم الإدارة")}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleNavClick("/admin/projects")}
-                    className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl bg-white/5 hover:bg-white/10 text-white/90 font-semibold transition-colors text-right cursor-pointer"
-                  >
-                    <span className="material-symbols-outlined text-[20px] text-[#c9952a]">apartment</span>
-                    <span>{t("nav.manageProjects", "إدارة المشاريع")}</span>
-                  </button>
-                </>
-              )}
-
               <button
                 type="button"
                 onClick={() => handleNavClick("/properties")}
                 className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl bg-white/5 hover:bg-white/10 text-white/90 font-semibold transition-colors text-right cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[19px] text-[#c9952a]">holiday_village</span>
-                <span>{t("nav.browseUnits", "تصفح الوحدات المتاحة")}</span>
+                <span>{isRTL ? "تصفح أنواع الوحدات" : "Browse Unit Types"}</span>
               </button>
 
               <button

@@ -50,6 +50,31 @@ export const protect = catchAsync(async (req, res, next) => {
 });
 
 /**
+ * Optional auth - attaches req.user if valid token is present, otherwise continues as guest
+ */
+export const optionalProtect = async (req, res, next) => {
+  try {
+    let token;
+    if (req.headers.authorization && req.headers.authorization.startsWith("Bearer")) {
+      token = req.headers.authorization.split(" ")[1];
+    } else if (req.cookies?.accessToken) {
+      token = req.cookies.accessToken;
+    }
+
+    if (token) {
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      const currentUser = await User.findById(decoded.id).select("-password");
+      if (currentUser && currentUser.isActive) {
+        req.user = currentUser;
+      }
+    }
+  } catch {
+    // Ignore invalid/expired token and proceed as guest
+  }
+  next();
+};
+
+/**
  * Restrict routes to specific roles
  * @param {...string} roles - Allowed roles
  */

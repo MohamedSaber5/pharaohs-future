@@ -113,7 +113,7 @@ export default function MyReservationsPage() {
               style={{ background: "#000e1f" }}
             >
               <span className="material-symbols-outlined text-[18px]">search</span>
-              تصفح الوحدات المتاحة
+              تصفح أنواع الوحدات
             </Link>
           </div>
         ) : (

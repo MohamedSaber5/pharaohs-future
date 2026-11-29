@@ -1,3 +1,4 @@
+import dns from "dns";
 import mongoose from "mongoose";
 import logger from "../utils/logger.js";
 
@@ -7,6 +8,14 @@ const connectDB = async () => {
   if (!MONGODB_URI) {
     logger.error("MONGODB_URI is not defined in environment variables");
     process.exit(1);
+  }
+
+  // Fallback to public DNS if Node's c-ares resolver only sees loopback (common on Windows IPv6-only router DNS)
+  if (MONGODB_URI.startsWith("mongodb+srv://")) {
+    const servers = dns.getServers();
+    if (servers.length === 0 || servers.every((s) => s === "127.0.0.1" || s === "::1")) {
+      dns.setServers(["8.8.8.8", "1.1.1.1"]);
+    }
   }
 
   try {

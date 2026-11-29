@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { useLanguage } from '@context/LanguageContext.jsx';
 import projectService from '@services/project.service.js';
 import unitService from '@services/unit.service.js';
-import adminService from '@services/admin.service.js';
+import apiClient from '@services/apiClient.js';
 import { getImageUrl } from '@utils/imageHelper.js';
 import heroBgImg from '@assets/images/hero-bg.jpg';
 
@@ -58,9 +58,9 @@ export default function HomePage() {
   });
 
   useEffect(() => {
-    // 1. Load real projects from MongoDB (3 featured projects by default or dynamic admin count)
-    adminService
-      .getSettings()
+    // 1. Load real projects from MongoDB (3 featured projects by default or dynamic settings count)
+    apiClient
+      .get('/settings')
       .then((sRes) => {
         const d = sRes?.data ?? sRes;
         if (d) {
@@ -208,7 +208,7 @@ export default function HomePage() {
               className='inline-flex items-center justify-center gap-3 h-14 px-8 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md text-white font-bold text-base border border-white/20 hover:border-white/40 transition-all duration-300 hover:-translate-y-1 active:translate-y-0'
             >
               <span className='material-symbols-outlined text-[#f0d897] text-[20px]'>domain</span>
-              <span>{t("home.browseUnits", "تصفح الوحدات المتاحة")}</span>
+              <span>{isRTL ? "تصفح أنواع الوحدات" : "Browse Unit Types"}</span>
             </Link>
           </div>
 
@@ -369,7 +369,7 @@ export default function HomePage() {
               style={{ background: '#000e1f' }}
             >
               <span className='material-symbols-outlined text-[#c9952a] text-[20px]'>search</span>
-              <span>{t("home.searchButton", "بحث في الوحدات المتاحة")}</span>
+              <span>{isRTL ? "استكشف أنواع الوحدات" : "Explore Unit Types"}</span>
             </button>
           </form>
 
@@ -734,140 +734,60 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── 6. AVAILABLE REAL UNITS (From MongoDB) ── */}
-      <section id='available-units' className='max-w-7xl mx-auto px-6 lg:px-12 py-16 lg:py-20 w-full'>
+      {/* ── 6. UNIT TYPES SHOWCASE ── */}
+      <section id='unit-types' className='max-w-7xl mx-auto px-6 lg:px-12 py-16 lg:py-20 w-full'>
         <div className='flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10'>
           <div>
             <div className='inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#000e1f]/5 text-[#000e1f] text-xs font-bold mb-3'>
               <span className='material-symbols-outlined text-[#c9952a] text-[16px]'>domain</span>
-              {t("home.featuredUnitsTitle", "الوحدات العقارية المميزة")}
+              {isRTL ? "تنوع عقاري متكامل" : "Diverse Property Types"}
             </div>
             <h2 className='text-2xl sm:text-3xl font-extrabold text-[#000e1f] leading-tight'>
-              {t("home.featuredUnitsTitle", "وحدات سكنية وتجارية مختارة")}<br />
-              <span className='text-[#c9952a]'>{t("home.featuredUnitsSub", "متاحة للحجز والتعاقد الفوري")}</span>
+              {isRTL ? "أنواع الوحدات العقارية" : "Real Estate Unit Types"}<br />
+              <span className='text-[#c9952a]'>{isRTL ? "اختر النوع المناسب وسجّل اهتمامك" : "Choose your preferred type and register interest"}</span>
             </h2>
           </div>
           <Link
             to='/properties'
             className='inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-neutral-200 text-neutral-700 text-xs sm:text-sm font-bold hover:bg-[#000e1f] hover:text-white hover:border-[#000e1f] transition-all self-start md:self-auto group'
           >
-            <span>{t("home.viewAllUnits", "عرض كافة الوحدات")}</span>
+            <span>{isRTL ? "استعراض كافة الأنواع" : "View All Types"}</span>
             <span className={`material-symbols-outlined text-[18px] ${!isRTL ? "rotate-180" : "group-hover:-translate-x-1"} transition-transform`}>
               arrow_left_alt
             </span>
           </Link>
         </div>
 
-        {unitsLoading ? (
-          <div className='flex flex-col gap-4'>
-            {[1, 2, 3].map((i) => (
-              <div key={i} className='bg-white rounded-3xl p-6 border border-neutral-100 animate-pulse h-44 shadow-sm' />
-            ))}
-          </div>
-        ) : featuredUnits.length === 0 ? (
-          <div className='bg-white rounded-3xl p-12 text-center border border-neutral-100 flex flex-col items-center justify-center shadow-sm'>
-            <span className='material-symbols-outlined text-[48px] text-neutral-300 mb-3'>domain_disabled</span>
-            <h3 className='text-base font-bold text-neutral-700 mb-1'>{t("properties.noUnitsFound", "لا توجد وحدات متاحة حالياً")}</h3>
-            <p className='text-xs text-neutral-400 mb-4'>{isRTL ? "يمكنك إضافة وحدات جديدة من لوحة التحكم" : "You can add new properties via the admin panel"}</p>
+        <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
+          {[
+            { type: 'شقة', title: isRTL ? 'شقق سكنية فاخرة' : 'Luxury Apartments', icon: 'apartment', desc: isRTL ? 'تصميمات عصرية ومساحات متنوعة تناسب العائلات في أرقى أحياء أسوان الجديدة.' : 'Modern layouts and diverse areas for families.' },
+            { type: 'دوبلكس', title: isRTL ? 'دوبلكس' : 'Duplexes', icon: 'stairs', desc: isRTL ? 'وحدات بمساحات واسعة على طابقين توفر الخصوصية والرفاهية.' : 'Spacious two-level residences with privacy and luxury.' },
+            { type: 'بنتهاوس', title: isRTL ? 'بنتهاوس' : 'Penthouses', icon: 'roofing', desc: isRTL ? 'إطلالات بانورامية مميزة وتراس خاص في أعلى الأدوار.' : 'Panoramic views with private rooftop terraces.' },
+            { type: 'فيلا', title: isRTL ? 'فيلات مستقلة' : 'Standalone Villas', icon: 'villa', desc: isRTL ? 'فيلات فاخرة بحدائق خاصة ومساحات معيشة متكاملة.' : 'Luxury villas with private gardens and full privacy.' },
+            { type: 'محل', title: isRTL ? 'محلات تجارية' : 'Retail Shops', icon: 'storefront', desc: isRTL ? 'مواقع استثمارية حيوية تضمن أعلى عائد تجاري.' : 'Prime commercial locations with high foot traffic.' },
+            { type: 'مكتب', title: isRTL ? 'مكاتب إدارية' : 'Administrative Offices', icon: 'business_center', desc: isRTL ? 'بيئة عمل احترافية مجهزة للشركات ورواد الأعمال.' : 'Professional office spaces designed for businesses.' },
+          ].map((item) => (
             <Link
-              to='/admin/projects'
-              className='inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#000e1f] text-white text-xs font-bold'
+              key={item.type}
+              to={`/properties?type=${encodeURIComponent(item.type)}`}
+              className='group bg-white rounded-3xl p-6 border border-neutral-100 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between'
             >
-              {t("nav.manageProjects", "إدارة المشاريع والوحدات")}
-            </Link>
-          </div>
-        ) : (
-          <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
-            {featuredUnits.map((u) => {
-              const uImg = u.images?.[0]
-                ? getImageUrl(u.images[0])
-                : u.project?.images?.[0]
-                ? getImageUrl(u.project.images[0])
-                : PLACEHOLDER_IMG;
-
-              const projectName = u.project?.name || (isRTL ? 'مشروع متميز' : 'Prime Project');
-              const location = u.project?.location || u.building || (isRTL ? 'أسوان الجديدة' : 'New Aswan');
-
-              return (
-                <div
-                  key={u._id}
-                  className='group bg-white rounded-3xl overflow-hidden border border-neutral-100 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between'
-                >
-                  <div>
-                    {/* Unit Image */}
-                    <div className='relative aspect-[16/10] overflow-hidden bg-neutral-100'>
-                      <img
-                        src={uImg}
-                        alt={u.type}
-                        className='w-full h-full object-cover group-hover:scale-105 transition-transform duration-700'
-                        onError={(e) => {
-                          e.target.src = PLACEHOLDER_IMG;
-                        }}
-                      />
-                      <div className='absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent' />
-                      
-                      <div className={`absolute top-3.5 ${isRTL ? "right-3.5" : "left-3.5"}`}>
-                        <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold shadow-sm ${
-                          UNIT_STATUS_BADGE[u.status] || 'bg-white text-neutral-800'
-                        }`}>
-                          {tStatus(u.status)}
-                        </span>
-                      </div>
-
-                      <div className='absolute bottom-3 right-3 left-3'>
-                        <p className='text-[11px] text-white/80 truncate'>{projectName} — {location}</p>
-                        <h3 className='text-base text-white font-bold leading-tight'>
-                          {tType(u.type)} {u.rooms ? `(${u.rooms} ${isRTL ? "غرف" : "Rooms"})` : ''}
-                        </h3>
-                      </div>
-                    </div>
-
-                    {/* Unit Specs Pills */}
-                    <div className='p-5'>
-                      <div className='grid grid-cols-2 gap-2 text-xs text-neutral-600 mb-4'>
-                        <span className='flex items-center gap-1.5 bg-neutral-50 p-2 rounded-xl font-medium'>
-                          <span className='material-symbols-outlined text-[#c9952a] text-[16px]'>straighten</span>
-                          {formatArea(u.area)}
-                        </span>
-                        <span className='flex items-center gap-1.5 bg-neutral-50 p-2 rounded-xl font-medium'>
-                          <span className='material-symbols-outlined text-[#c9952a] text-[16px]'>layers</span>
-                          {u.floor === 0 ? (isRTL ? "الأرضي" : "Ground") : (isRTL ? `الدور ${u.floor ?? 1}` : `Floor ${u.floor ?? 1}`)}
-                        </span>
-                        <span className='flex items-center gap-1.5 bg-neutral-50 p-2 rounded-xl font-medium'>
-                          <span className='material-symbols-outlined text-[#c9952a] text-[16px]'>construction</span>
-                          {u.finishing || (isRTL ? 'تشطيب فاخر' : 'Luxury Finishing')}
-                        </span>
-                        <span className='flex items-center gap-1.5 bg-neutral-50 p-2 rounded-xl font-medium'>
-                          <span className='material-symbols-outlined text-[#c9952a] text-[16px]'>bathtub</span>
-                          {u.bathrooms ? `${u.bathrooms} ${isRTL ? "حمام" : "Baths"}` : (isRTL ? 'حمام فاخر' : 'Luxury Bath')}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Price & Action */}
-                  <div className='p-5 pt-0 border-t border-neutral-100 flex items-center justify-between mt-2'>
-                    <div>
-                      <p className='text-[10px] text-neutral-400'>{t("properties.price", "السعر الإجمالي")}</p>
-                      <p className='text-sm font-extrabold text-[#000e1f] font-mono'>
-                        {formatPrice(u.price)}
-                      </p>
-                    </div>
-                    <Link
-                      to={`/properties/${u._id}`}
-                      className='inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-neutral-100 hover:bg-[#000e1f] text-neutral-800 hover:text-white text-xs font-bold transition-all shadow-sm'
-                    >
-                      <span>{t("properties.viewUnit", "تفاصيل الوحدة")}</span>
-                      <span className={`material-symbols-outlined text-[15px] ${!isRTL ? "rotate-180" : ""}`}>
-                        arrow_left_alt
-                      </span>
-                    </Link>
-                  </div>
+              <div>
+                <div className='w-12 h-12 rounded-2xl bg-[#000e1f] flex items-center justify-center text-[#f0d897] mb-4 group-hover:scale-105 transition-transform'>
+                  <span className='material-symbols-outlined text-[24px]'>{item.icon}</span>
                 </div>
-              );
-            })}
-          </div>
-        )}
+                <h3 className='text-lg font-extrabold text-[#000e1f] mb-2'>{item.title}</h3>
+                <p className='text-xs text-neutral-500 leading-relaxed mb-5'>{item.desc}</p>
+              </div>
+              <div className='flex items-center justify-between pt-4 border-t border-neutral-100'>
+                <span className='text-xs font-bold text-[#775a1a]'>{isRTL ? "استعرض المشاريع المتاح بها" : "View Available Projects"}</span>
+                <span className={`material-symbols-outlined text-[18px] text-[#000e1f] ${!isRTL ? "rotate-180" : "group-hover:-translate-x-1"} transition-transform`}>
+                  arrow_left_alt
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
       </section>
 
       {/* ── 7. HEADQUARTERS LOCATION SHOWCASE ── */}

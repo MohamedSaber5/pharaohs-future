@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "@context/LanguageContext.jsx";
 import logoSrc from "@assets/images/really-logo.png";
-import adminService from "@services/admin.service.js";
+import apiClient from "@services/apiClient.js";
 import LanguageSwitcher from "@components/common/LanguageSwitcher.jsx";
 
 export default function Footer() {
@@ -17,8 +17,8 @@ export default function Footer() {
   });
 
   useEffect(() => {
-    adminService
-      .getSettings()
+    apiClient
+      .get("/settings")
       .then((res) => {
         const d = res?.data ?? res;
         if (d) {
@@ -46,7 +46,7 @@ export default function Footer() {
   const navLinks = [
     { label: t("nav.home", "الرئيسية"), path: "/" },
     { label: t("nav.projects", "المشاريع العقارية"), path: "/projects" },
-    { label: t("nav.properties", "الوحدات المتاحة"), path: "/properties" },
+    { label: isRTL ? "أنواع الوحدات" : "Unit Types", path: "/properties" },
     { label: t("nav.about", "عن الشركة والريادة"), path: "/about" },
     { label: t("nav.contact", "تواصل معنا"), path: "/contact" },
   ];
