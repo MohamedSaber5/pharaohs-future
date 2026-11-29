@@ -23,6 +23,7 @@ import unitRoutes from "./routes/unit.routes.js";
 import reservationRoutes from "./routes/reservation.routes.js";
 import notificationRoutes from "./routes/notification.routes.js";
 import settingRoutes from "./routes/setting.routes.js";
+import leadRoutes from "./routes/lead.routes.js";
 
 const app = express();
 const isProd = process.env.NODE_ENV === "production";
@@ -118,6 +119,7 @@ app.use(`${API_PREFIX}/units`, unitRoutes);
 app.use(`${API_PREFIX}/reservations`, reservationRoutes);
 app.use(`${API_PREFIX}/notifications`, notificationRoutes);
 app.use(`${API_PREFIX}/settings`, settingRoutes);
+app.use(`${API_PREFIX}/leads`, leadRoutes);
 
 app.get("/", (req, res) => {
   res.json({

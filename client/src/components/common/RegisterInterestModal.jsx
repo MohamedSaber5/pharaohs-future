@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import toast from "react-hot-toast";
 import { useAuth } from "@context/AuthContext.jsx";
 import apiClient from "@services/apiClient.js";
-import reservationService from "@services/reservation.service.js";
 
 const UNIT_TYPES = ["شقة", "دوبلكس", "بنتهاوس", "فيلا", "محل تجاري", "مكتب إداري"];
 
@@ -17,6 +16,7 @@ export default function RegisterInterestModal({ isOpen, onClose, unit = null, pr
 
   const [clientName, setClientName] = useState("");
   const [clientPhone, setClientPhone] = useState("");
+  const [clientEmail, setClientEmail] = useState("");
   const [unitType, setUnitType] = useState(unit?.type || initialUnitType || "شقة");
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -65,6 +65,7 @@ export default function RegisterInterestModal({ isOpen, onClose, unit = null, pr
 
     const finalName = isAuthenticated ? user?.name || clientName.trim() : clientName.trim();
     const finalPhone = isAuthenticated ? user?.phone || clientPhone.trim() : clientPhone.trim();
+    const finalEmail = isAuthenticated ? user?.email || clientEmail.trim() : clientEmail.trim();
 
     if (!finalName || finalName.length < 2) {
       toast.error("يرجى إدخال الاسم بالكامل");
@@ -79,16 +80,26 @@ export default function RegisterInterestModal({ isOpen, onClose, unit = null, pr
     try {
       const payload = {
         unitId: unit?._id || undefined,
+        unitRef: unit?.ref || undefined,
         projectId: projectId || undefined,
+        projectName: projectName || undefined,
         unitType: unit?.type || unitType,
         clientName: finalName,
         clientPhone: finalPhone,
+        clientEmail: finalEmail || undefined,
         notes: notes.trim(),
       };
-      const res = await reservationService.create(payload);
+      const res = await apiClient.post("/leads/interest", payload);
+      const resData = res?.data ?? res;
+      if (resData?.companyPhone || resData?.companyWhatsapp) {
+        setCompanyContact({
+          companyPhone: resData.companyPhone || companyContact.companyPhone,
+          companyWhatsapp: resData.companyWhatsapp || companyContact.companyWhatsapp,
+        });
+      }
       setSubmitted(true);
-      toast.success("تم تسجيل اهتمامك بنجاح!");
-      if (onSuccess) onSuccess(res?.data ?? res);
+      toast.success("تم تسجيل طلبك بنجاح، وسيتواصل معك أحد ممثلي المبيعات قريباً.");
+      if (onSuccess) onSuccess(resData);
     } catch (err) {
       const msg = err?.response?.data?.message || err?.message || "حدث خطأ أثناء تسجيل الاهتمام";
       toast.error(msg);
@@ -244,6 +255,16 @@ export default function RegisterInterestModal({ isOpen, onClose, unit = null, pr
                     value={clientPhone}
                     onChange={(e) => setClientPhone(e.target.value)}
                     placeholder="01xxxxxxxxx"
+                    className="w-full h-11 px-3.5 rounded-xl border border-neutral-200 text-[14px] focus:outline-none focus:border-[#775a1a]"
+                  />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label className="text-[13px] font-semibold text-neutral-700">البريد الإلكتروني (اختياري)</label>
+                  <input
+                    type="email"
+                    value={clientEmail}
+                    onChange={(e) => setClientEmail(e.target.value)}
+                    placeholder="name@example.com"
                     className="w-full h-11 px-3.5 rounded-xl border border-neutral-200 text-[14px] focus:outline-none focus:border-[#775a1a]"
                   />
                 </div>

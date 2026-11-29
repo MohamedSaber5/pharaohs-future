@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import reservationService from "@services/reservation.service.js";
+import apiClient from "@services/apiClient.js";
 import { useLanguage } from "@context/LanguageContext.jsx";
 
 // Reservation Stages in Order
@@ -43,15 +44,21 @@ function formatRemainingTime(expiresAt, createdAt, status) {
 export default function MyReservationsPage() {
   const { t, isRTL, dir } = useLanguage();
   const [reservations, setReservations] = useState([]);
+  const [interests, setInterests]       = useState([]);
   const [loading, setLoading]           = useState(true);
   const [error, setError]               = useState("");
 
   const loadReservations = () => {
     setLoading(true);
-    reservationService.getMy()
-      .then((res) => {
+    Promise.all([
+      reservationService.getMy().catch(() => []),
+      apiClient.get("/leads/my").catch(() => []),
+    ])
+      .then(([res, leadsRes]) => {
         const list = res?.data ?? res ?? [];
         setReservations(Array.isArray(list) ? list : []);
+        const leadList = leadsRes?.data ?? leadsRes ?? [];
+        setInterests(Array.isArray(leadList) ? leadList : []);
       })
       .catch((err) => {
         console.error(err);
@@ -98,7 +105,41 @@ export default function MyReservationsPage() {
               <div key={i} className="h-64 bg-white rounded-3xl border border-neutral-100 animate-pulse" />
             ))}
           </div>
-        ) : reservations.length === 0 ? (
+        ) : (
+          <div className="flex flex-col gap-8">
+            {/* Registered Interest Requests (from CRM) */}
+            {interests.length > 0 && (
+              <div className="bg-white rounded-3xl border border-neutral-200/80 p-6 shadow-sm">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-2">
+                    <span className="material-symbols-outlined text-[#c9952a]">favorite</span>
+                    <h2 className="text-[18px] font-bold text-neutral-900">طلبات الاهتمام المسجلة (قيد المتابعة)</h2>
+                  </div>
+                  <span className="text-[12px] font-bold text-neutral-500">{interests.length} طلب</span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {interests.map((item) => (
+                    <div key={item._id} className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200/70 flex flex-col gap-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[14px] font-bold text-neutral-900">
+                          {item.projectName || "استفسار عقاري عام"}
+                        </span>
+                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                          {item.currentStage || "Fresh"}
+                        </span>
+                      </div>
+                      <p className="text-[12px] text-neutral-600">{item.lastComment || item.initialNote || "تم تسجيل الاهتمام"}</p>
+                      <div className="flex items-center justify-between text-[11px] text-neutral-400 pt-1 border-t border-neutral-200/60">
+                        <span>مستشار المبيعات: {item.salesmanName || "قيد التعيين"}</span>
+                        <span>{item.createdAt ? new Date(item.createdAt).toLocaleDateString("ar-EG") : ""}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {reservations.length === 0 ? (
           <div className="bg-white rounded-3xl border border-neutral-200/80 p-16 text-center shadow-sm">
             <div className="w-20 h-20 rounded-full bg-neutral-100 flex items-center justify-center mx-auto mb-4">
               <span className="material-symbols-outlined text-[40px] text-neutral-400">home_work</span>
@@ -290,6 +331,8 @@ export default function MyReservationsPage() {
                 </div>
               );
             })}
+          </div>
+        )}
           </div>
         )}
       </div>
